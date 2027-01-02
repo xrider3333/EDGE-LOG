@@ -70,7 +70,8 @@ AFTER_SEND_S, UNREAD_S = 10.0, 300.0         # the account is asked this long af
 BAR_S, LATE_S, LATE_TELL_S = 300.0, 30.0, 10.0    # an order later than LATE_S after the end of its bar
 LOGIN_EVERY_S = 600.0
 SALE_LOGIN_S = 60.0
-BLIND_S = 60                                 # live.sell_blind_s: this many seconds without a price = sell; 0 = off
+BLIND_S = 300                                # live.sell_blind_s: this many seconds without a price = sell; 0 = off
+HALT_S, SILENT_S = 55.0, 60.0                # Webull's last trade this old = a halt; this long without an answer ends it
 HALT_ANSWER_S = 30.0                         # Webull answered this lately, but its last trade does not move: a halt
 BLIND_COLS = ["ts_et", "trade_id", "side", "seconds_without_price", "last_price", "own_request", "what"]
 KILL_NOTE_AFTER = 2
@@ -930,7 +931,7 @@ def _blind_note(state, cfg, log, clock):
     last = max(_MEM["blind"], (slow.last_ok or 0.0) if slow is not None else 0.0)
     if clock() - last >= NOTE_AFTER_S:
         _tell(state, "held_blind", "it holds a trade and gets no trade prices, so " + (
-            f"it sells after {BLIND_S} s without one" if _on(cfg) else
+            f"it sells after {BLIND_S // 60} minutes without one" if _on(cfg) else
             "its stop acts only when the 5-minute bar closes"), "urgent", log)
 
 
@@ -1983,7 +1984,8 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=_clock):
     guards a trade: sell it, through the stop watch's own step (one seller, entry confirmed, no double).
     Only with live.sell_blind_s = BLIND_S; otherwise, and in the rehearsal, it is only written down, once a
     trade. The time starts new after a restart. Webull answers but its last trade does not move = trading is
-    halted: nothing can be sold, one note; BLIND_S without an answer ends that."""
+    halted: nothing can be sold, one note; SILENT_S without an answer ends that. The halt has its own, shorter
+    time: one that begins during the blind minutes must not get an order."""
     from . import qqq_exec as qe
     item = qe._STOP_WATCH.armed().get(LEG)
     lot = (state.get("legs") or {}).get(LEG)
@@ -2004,8 +2006,8 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=_clock):
         return
     got = getattr(slow, "answered", None)
     if got and now - got[0] <= HALT_ANSWER_S:            # the market's own word: moves = trades go on
-        m["halt"] = now - got[2] >= BLIND_S - 5
-    elif not got or now - got[0] >= BLIND_S:             # Webull is silent too: nobody says halt any more (S7)
+        m["halt"] = now - got[2] >= HALT_S
+    elif not got or now - got[0] >= SILENT_S:            # Webull is silent too: nobody says halt any more (S7)
         m.pop("halt", None)
     mode = adapter.effective_mode()[0]
     real, on = mode == "LIVE", _on(cfg)
@@ -2030,7 +2032,7 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=_clock):
                                    "look in the Webull app", "urgent", log)
         return
     if real and on:
-        qe._STOP_WATCH.force(LEG, f"{BLIND_S} s without prices", price)
+        qe._STOP_WATCH.force(LEG, f"{BLIND_S // 60} minutes without prices", price)
 
 
 def _on(cfg):

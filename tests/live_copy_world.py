@@ -107,7 +107,7 @@ class World:
         c.update(signal_source="engine", kill_file=self.kill, slippage_per_share=0.0, daily_loss_limit_usd=25,
                  weekly_loss_limit_usd=40, max_loss_since_arm_usd=60, broker_open_resend_window_min=1,
                  legs_off=["DIP", "NOISE", "NOISE555", "NOISE545", "ENGUQ"], shares={"ORB": 1},
-                 live={"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "stop_watch": True, "sell_blind_s": 60,
+                 live={"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "stop_watch": True, "sell_blind_s": lc.BLIND_S,
                        "daily_loss_pct": 0, "weekly_loss_pct": 0},
                  session={"open": "09:31", "last_entry": "15:55", "flat_by": "15:59"})
         c.update(cfg or {})

@@ -1,4 +1,4 @@
-"""Board 478: 60 s without any price while a real share is held. A pretended Webull on a made-up clock, the
+"""Board 478: 5 minutes (lc.BLIND_S) without any price while a real share is held. A pretended Webull on a made-up clock, the
 real order gateway, price relay, own price request, stop watch and re-send queue. No network, no order."""
 import csv
 import json
@@ -27,7 +27,7 @@ def b(k, monkeypatch, tmp_path):  # noqa: F811
     x.stream.slow = lc.SlowPrice(x.stream, log=Q, clock=clock, make=lambda: (lambda: x.reply()))
     x.stream.on_print = qe._STOP_WATCH.on_print
     monkeypatch.setattr(qe, "_qqq_stream_instance", lambda: x.stream)
-    x.cfg = {"live": {"stop_watch": True, "sell_blind_s": 60}, "session": {"flat_by": "15:59"},
+    x.cfg = {"live": {"stop_watch": True, "sell_blind_s": lc.BLIND_S}, "session": {"flat_by": "15:59"},
              "orb_resting": {"mode": "log_only"}}
     x.pushed, x.px, x.dir = True, 600.0, tmp_path
     mirror(x, "OPEN")
@@ -59,9 +59,9 @@ def rows(x):
     return [r["what"] for r in csv.DictReader(open(p, encoding="utf-8"))] if os.path.exists(p) else []
 
 
-def test_on_all_prices_refused_sells_once_after_60_s(b):
+def test_on_all_prices_refused_sells_once_after_5_minutes(b):
     b.pushed = False
-    assert 59 <= b.run(300) <= 62 and b.pos[0] == 0
+    assert lc.BLIND_S == 300 and 299 <= b.run(600) <= 302 and b.pos[0] == 0
     b.pos[0] = 0
     lot = b.st["legs"]["ORB"]
     assert lot["broker_closed"]["ok"] and rows(b) == ["sold"]
@@ -78,7 +78,7 @@ def test_on_all_prices_refused_sells_once_after_60_s(b):
 def test_off_only_writes_it_down_and_the_stop_goes_when_prices_return(b):
     b.cfg["live"]["sell_blind_s"] = 0
     b.pushed = False
-    assert b.run(90) == 90 and b.pos[0] == 1 and rows(b) == ["would have sold"]
+    assert b.run(330) == 330 and b.pos[0] == 1 and rows(b) == ["would have sold"]
     b.pushed, b.px = True, 597.0
     assert b.run(30) <= 3 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
 
@@ -86,11 +86,11 @@ def test_off_only_writes_it_down_and_the_stop_goes_when_prices_return(b):
 def test_own_request_or_short_gaps_never_sell(b):
     b.pushed = False
     b.reply = lambda: {"price": 600.0, "last_trade_time": b.clock() * 1000}
-    assert b.run(300) == 300
+    assert b.run(700) == 700
     b.reply = lambda: (_ for _ in ()).throw(TimeoutError("x"))
     for _ in range(5):
         b.pushed = False
-        b.run(50)
+        b.run(290)
         b.pushed = True
         b.run(2)
     assert b.pos[0] == 1 and rows(b) == []
@@ -110,7 +110,7 @@ def test_a_halt_ends_when_webull_stops_answering(b):
     b.pushed = False
     last = b.clock()
     b.reply = lambda: {"price": 600.0, "last_trade_time": last * 1000}
-    assert b.run(90) == 90 and rows(b) == ["halted, nothing sent"]
+    assert b.run(330) == 330 and rows(b) == ["halted, nothing sent"]
 
     def silent():
         raise TimeoutError("no answer")
@@ -118,11 +118,18 @@ def test_a_halt_ends_when_webull_stops_answering(b):
     assert 50 <= b.run(300) <= 70 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
 
 
-def test_a_restart_starts_the_minute_again(b):
+def test_a_halt_that_begins_in_the_blind_minutes_gets_no_order(b):
+    """Webull's last trade moved for 2 minutes, then no more: at 5 minutes that is a halt, not a blind sale."""
+    b.pushed, t0 = False, b.clock()
+    b.reply = lambda: {"price": 600.0, "last_trade_time": (min(b.clock(), t0 + 120) - 900) * 1000}
+    assert b.run(500) == 500 and rows(b) == ["halted, nothing sent"] and [o[1] for o in b.sent] == ["BUY"]
+
+
+def test_a_restart_starts_the_minutes_again(b):
     b.pushed = False
-    b.run(50)
+    b.run(290)
     lc._MEM["sighted"] = None
-    assert 59 <= b.run(300) <= 62
+    assert 299 <= b.run(600) <= 302
 
 
 @pytest.mark.parametrize("what", ["unanswered", "kill", "unconfirmed", "before the open"])
@@ -137,14 +144,14 @@ def test_never_beside_another_order_or_outside_the_session(b, what, monkeypatch)
     else:
         monkeypatch.setattr(lc, "_in_session", lambda n: False)
     if what == "unanswered":                     # not by the blind sale: the closer, after two looks at the account
-        assert 70 <= b.run(150) < 110 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
+        assert 310 <= b.run(390) < 350 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
         return
-    assert b.run(150) == 150 and b.pos[0] == 1
+    assert b.run(390) == 390 and b.pos[0] == 1
 
 
 def test_a_refused_sale_goes_through_the_queue_once(b):
     b.pushed, b.refuse[0] = False, 400
-    b.run(75)
+    b.run(315)
     assert b.pos[0] == 1 and b.st["_broker_resend"]
     b.refuse[0] = None
     b.run(120)
@@ -158,11 +165,11 @@ def test_rehearsal_writes_down_and_sends_nothing(b):
     assert b.a.effective_mode()[0] == "OFF"
     b.pushed = False
     n = len(b.sent)
-    b.run(200)
+    b.run(440)
     assert len(b.sent) == n and rows(b) == ["would have sold"]
 
 
-@pytest.mark.parametrize("v, ok", [(0, True), (60, True), (30, False), (True, False), ("60", False)])
+@pytest.mark.parametrize("v, ok", [(0, True), (300, True), (60, False), (True, False), ("300", False)])
 def test_start_guard(v, ok):
     bad = [x for x in lc.size_refusals({"live": {"sell_blind_s": v}}) if "sell_blind_s" in x]
     assert (bad == []) is ok

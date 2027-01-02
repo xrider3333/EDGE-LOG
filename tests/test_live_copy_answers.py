@@ -139,9 +139,9 @@ def s6(w, a):
     opened(w)
     w.stream.gone, w.stream.fresh = w.wall, False
     if callable(A[a]):
-        w.run(55)
+        w.run(lc.BLIND_S - 5)
     arm(w, a)
-    w.run(120)
+    w.run(lc.BLIND_S + 60)
     w.stream.fresh = True
 
 
