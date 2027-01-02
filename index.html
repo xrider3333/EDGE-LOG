@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.07';
+const VERSION='103.08';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3309,6 +3309,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.08',date:'2027-01-02',notes:['BUILDER has a third tab, SWEEPS: every round of the page checks on the desktop, with what was found, how it was judged and the version that repaired it.']},
   {v:'103.07',date:'2027-01-02',notes:['The percent of a running test moves: tenths as the test reports them, or, where it reports nothing for minutes, an estimate from the time, marked with ~ (the last reported figure is in the hover).']},
   {v:'103.06',date:'2027-01-02',notes:['BUILDER is compact: the sizes of LEDGER, one line per test in the sidebar, and the explaining sentences in the hover. Form, calendar, Run box and the first finished tests fit on one screen.']},
   {v:'103.04',date:'2027-01-02',notes:['The warning before a repeat works again for finished tests that have a run number. It names the run and its date and stays a question, nothing is blocked. A running test whose search is over says so: search done, now its checks.']},
@@ -11770,6 +11771,52 @@ function _bbTightCss(){return ''
   +'@media(min-width:1100px){.bb-fr .bb-bar{margin-top:8px}}'
   +'@media(max-width:740px){.bb-head{flex-wrap:wrap}.bb-fr .lg-stat{padding:8px 12px}.bb-seg button,.bb-seg.sm button{height:32px}.bb-c{height:30px;padding:0 12px}.bb-row{min-height:38px}.bb-bar .bb-cta{height:40px}.bb-ic{width:30px;height:26px;font-size:10px}.bb-rail .bb-x{width:28px;height:28px}.bb-fr .bb-tbl td{padding-top:5px;padding-bottom:5px}}';}
 
+// ── SWEEPS (board 503, owner 2 January: "also want a log for the sweeps. perhaps another tab"): every round of the page checks that loop on the desktop ──
+//   one doc, meta/sweep_log = {updated, rows:[{id,t,end,sweep,round,page,done,parts,status,streak,note,finds:[{where,what,verdict,fixed}]}]}, newest first. Listened to
+//   only while the tab is open. A sweep is finished at 10 clean rounds in a row.
+const SW_LIST=['Charts','Explore','Other tabs','Local AI'],SW_GOAL=10;
+const SW_VERD={open:['not judged yet','bb-warnc'],real:['real fault','bb-loss'],check:['fault of the check','bb-flat'],meant:['meant this way','bb-flat']};
+function _swUi(){return window._swU||(window._swU={sweep:'',res:'',open:{},n:100});}
+function _swListen(){if(window._swUnsub||typeof metaRef==='undefined'||!metaRef)return;
+  window._swUnsub=metaRef.doc('sweep_log').onSnapshot(d=>{
+    if(!(activeTab==='augur'&&augurSub==='sweeps')){_swStop();return;}
+    window._swLog=(d&&d.data&&d.data())||{rows:[]};window._swErr='';_swPaint();},()=>{window._swUnsub=null;window._swErr='The log could not be read.';_swPaint();});}
+function _swStop(){const u=window._swUnsub;window._swUnsub=null;if(typeof u==='function')try{u();}catch(e){}}
+function _swMs(v){if(v==null||v==='')return 0;if(typeof v==='number')return v<1e12?v*1000:v;const m=_bbMs(v);if(m)return m;const t=Date.parse(v);return isFinite(t)?t:0;}
+function _swRows(){const r=window._swLog&&window._swLog.rows;return (Array.isArray(r)?r:[]).filter(x=>x&&typeof x==='object').slice(0,400);}
+function _swClock(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function _swDay(ms){const d=new Date(ms);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];}
+function _swWhen(ms){return ms?((new Date(ms).toDateString()===new Date().toDateString()?'':_swDay(ms)+' ')+_swClock(ms)):'';}
+function _swRes(r){const n=Array.isArray(r.finds)?r.finds.length:0;
+  return r.status==='running'?['running','RUN']:r.status==='clean'?['clean','PASS']:r.status==='finds'?[n?(n+(n===1?' find':' finds')):'finds','FAIL']:r.status==='stopped'?['stopped','WEAK']:['not known','WEAK'];}
+function _swTiles(){const R=_swRows(),E=_bbEsc,has=!!window._swLog;
+  return '<div class="lg-stats">'+SW_LIST.map(k=>{const A=R.filter(r=>r.sweep===k),run=A.find(r=>r.status==='running'),last=A.find(r=>r.status!=='running'),src=[last,run].find(r=>r&&r.streak!=null&&isFinite(+r.streak)),c=src?Math.max(0,+src.streak):null;
+    const sub=run?('round '+run.round+' running'+(last?(' · last '+_swWhen(_swMs(last.end)||_swMs(last.t))):'')):(last?('last '+_swWhen(_swMs(last.end)||_swMs(last.t))+' · '+_swRes(last)[0]):(has?'no round yet':''));
+    return '<div class="lg-stat" title="Clean rounds in a row. At '+SW_GOAL+' the sweep is finished; a find starts the count again."><div class="lg-stat-lbl">'+k+'</div><div class="lg-stat-val">'+(c==null?'&ndash;':('<span class="'+(c>=SW_GOAL?'bb-gain':'')+'">'+c+'</span> of '+SW_GOAL+' clean'))+'</div><div class="lg-stat-sub">'+(run?'<i class="hb-dot"></i>':'')+(E(sub)||'&nbsp;')+'</div></div>';}).join('')+'</div>';}
+function _swBody(){const U=_swUi(),E=_bbEsc,A=_swRows(),L=A.filter(r=>(!U.sweep||r.sweep===U.sweep)&&(!U.res||r.status===U.res)),dash='<span class="bb-flat">&ndash;</span>',now=Date.now();
+  const rows=L.slice(0,U.n).map((r,i)=>{const id=String(r.id||(r.sweep+'|'+r.round+'|'+r.t)),F=(Array.isArray(r.finds)?r.finds:[]).filter(x=>x&&typeof x==='object'),t=_swMs(r.t),e=_swMs(r.end),run=r.status==='running',mn=t&&(e||run)?Math.max(0,((e||now)-t)/6e4):null,Q=_swRes(r),can=F.length||r.note,op=can&&U.open[id],todo=F.filter(x=>!x.verdict||x.verdict==='open').length;
+    return '<tr'+(can?(' class="sw-can" data-swrow="'+E(id)+'" tabindex="0" aria-expanded="'+(op?'true':'false')+'"'):'')+'><td>'+(t?(_swDay(t)+' <span class="y">'+_swClock(t)+'</span>'):dash)+'</td><td class="nm">'+E(r.sweep||'')+'</td><td class="r">'+(r.round==null?dash:E(r.round))+'</td><td class="m">'+(r.page?E(r.page):dash)+'</td>'
+      +'<td class="r m">'+(r.parts==null?dash:(r.done!=null&&+r.done!==+r.parts?(E(r.done)+' of '+E(r.parts)):E(r.parts)))+'</td><td class="r m">'+(mn==null?dash:(mn<1?'&lt;1':Math.round(mn)))+'</td>'
+      +'<td><span class="bb-vd '+Q[1]+'">'+E(Q[0])+'</span>'+(todo?' <span class="sw-todo">'+todo+' not judged</span>':'')+(can?'<span class="sw-chev'+(op?' op':'')+'" aria-hidden="true"></span>':'')+'</td></tr>'
+      +(op?('<tr class="sw-x"><td colspan="7">'+(r.note?'<div class="sw-note">'+E(r.note)+'</div>':'')+F.map(x=>{const v=SW_VERD[x.verdict]||SW_VERD.open;return '<div class="sw-f"><b>'+E(x.where||'')+'</b><span>'+E(x.what||'')+'</span><em class="'+v[1]+'">'+v[0]+(x.fixed?(' · repaired in '+E(x.fixed)):'')+'</em></div>';}).join('')+'</td></tr>'):'');}).join('');
+  return {rows:rows||('<tr><td colspan="7" class="bb-empty">'+(window._swErr?E(window._swErr):(!window._swLog?'Loading the log.':(A.length?'No round matches.':'No rounds in the log yet.')))+'</td></tr>'),
+    count:L.length===A.length?String(A.length):(L.length+' of '+A.length),more:L.length>U.n?('<button type="button" class="bb-morerows" data-swmore="1">Show more ('+(L.length-U.n)+' left)</button>'):''};}
+function _swHtml(){_swListen();const U=_swUi(),E=_bbEsc,B=_swBody();
+  const sel=(k,all,L)=>'<select class="bb-sel" data-swf="'+k+'" aria-label="'+all+'"><option value="">'+all+'</option>'+L.map(x=>'<option value="'+x[0]+'"'+(U[k]===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
+  return _bbCss()+'<style>.bb .sw .lg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;margin:0 0 10px;padding:0}.sw .lg-stat{background:var(--bg1);border:1px solid var(--border2)!important;border-radius:14px;min-width:0}[data-theme="dusk"] .sw .lg-stat{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.14)!important}.sw .lg-stat-lbl{text-transform:none;letter-spacing:0;color:var(--text4)}.sw .bb-tbl .y{display:inline}.sw .hb-dot{margin-right:5px}.sw .sw-can{cursor:pointer}.sw .sw-can:hover td{background:color-mix(in srgb,var(--text) 6%,transparent)}.sw .bb-tbl th{cursor:default!important}.sw .bb-vd{cursor:inherit}.sw .bb-vd.RUN{color:var(--text3)}.sw-chev{display:inline-block;margin-left:7px;width:5px;height:5px;border:solid var(--text3);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);vertical-align:1px}.sw-chev.op{transform:rotate(45deg);vertical-align:3px}.sw-todo{margin-left:5px;font-size:10px;color:var(--yellow)}'
+    +'.bb-fr.sw .sw-x td{padding:4px 12px 8px;white-space:normal;background:color-mix(in srgb,var(--text) 4%,transparent)}.sw-note{color:var(--text3);margin:2px 0 4px}.sw-f{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:2px 14px;padding:2px 0;overflow-wrap:anywhere}.sw-f b{font-weight:600}.sw-f span{color:var(--text2)}.sw-f em{font-style:normal}@media(max-width:740px){.bb .sw .lg-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sw-f{grid-template-columns:1fr;padding:5px 0}}</style>'
+    +'<div class="bb" data-sw="1"><div class="lg-paper lg-uni bb-fr sw"><div data-swsec="tiles">'+_swTiles()+'</div><section class="lg-tl bb-tl" aria-label="Sweep log"><div class="bb-tbar"><b>Rounds</b><span class="bb-tcount" data-swsec="count">'+B.count+'</span><span class="bb-sp"></span>'
+    +sel('sweep','All sweeps',SW_LIST.map(x=>[x,x]))+sel('res','All results',[['running','Running'],['clean','Clean'],['finds','Finds'],['stopped','Stopped']])+'</div>'
+    +'<div class="lg-tl-wrap"><table class="lg-tl-table bb-tbl"><thead><tr><th>Time</th><th>Sweep</th><th class="r">Round</th><th class="m">Page</th><th class="r m">Parts</th><th class="r m">Minutes</th><th>Result</th></tr></thead><tbody data-swsec="rows">'+B.rows+'</tbody></table></div><div data-swsec="more">'+B.more+'</div></section></div></div>';}
+function _swPaint(){const root=document.querySelector('#app [data-sw]');if(!root)return;const B=_swBody(),T={tiles:_swTiles(),rows:B.rows,count:B.count,more:B.more};
+  Object.keys(T).forEach(k=>{const el=root.querySelector('[data-swsec="'+k+'"]');if(el)_bbMorph(el,T[k]);});}
+function _swWire(content){const root=content.querySelector('[data-sw]');if(!root)return;_bbFont();const U=_swUi();
+  const tog=e=>{const r=e.target.closest('[data-swrow]');if(!r)return false;const k=r.dataset.swrow;if(U.open[k])delete U.open[k];else U.open[k]=1;_swPaint();const n=[...root.querySelectorAll('[data-swrow]')].find(x=>x.dataset.swrow===k);if(n&&e.type==='keydown')n.focus();return true;};
+  root.onclick=e=>{if(e.target.closest('[data-swmore]')){U.n+=100;_swPaint();return;}if(String(window.getSelection?window.getSelection():'')&&e.target.closest('.sw-x'))return;tog(e);};
+  root.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&tog(e))e.preventDefault();};
+  root.onchange=e=>{const k=e.target.dataset&&e.target.dataset.swf;if(k){U[k]=e.target.value;U.n=100;_swPaint();}};
+  clearInterval(window._swTick);window._swTick=setInterval(()=>{if(!(activeTab==='augur'&&augurSub==='sweeps')){clearInterval(window._swTick);window._swTick=null;_swStop();return;}if(!document.hidden)_swPaint();},30000);}
+
 // ── the screen ──────────────────────────────────────────────────────────────────────────────
 function _bbHtml(X){
   const U=_bbUiState(),E=_bbEsc,st=_bbModel(X),w=_bbWin(st),M=_bbModes(),mm=M[st.mode]||M.single,info=X.stratInfo(st.strat);
@@ -12298,7 +12345,7 @@ function loadGateChip(){
     db.collection('users').doc(u).collection('meta').doc('nt_bridge').get()
       .then(d=>{ if(d.exists){ window._ntBridge=d.data();
         // (speed 12-27, board 397) only HOME, the paper ledgers and BUILDER may show more of this record than the chip: every 5 minutes it redrew the open run report
-        if((_onResTables()||(activeTab==='augur'&&['runs','cmp2','lib','research','ref','board','pc'].indexOf(augurSub)>=0))&&_tbSwap('tb-gate',_tbGateHtml()))return; renderApp(); } })
+        if((_onResTables()||(activeTab==='augur'&&['runs','cmp2','lib','sweeps','research','ref','board','pc'].indexOf(augurSub)>=0))&&_tbSwap('tb-gate',_tbGateHtml()))return; renderApp(); } })
       .catch(()=>{});
   }catch(e){}
 }
@@ -31610,7 +31657,7 @@ function _onResTables(){try{return activeTab==='augur'&&!!document.querySelector
 function _jobsSig(){try{return (backtests||[]).map(b=>b.id+':'+b.status).join(',');}catch(e){return '';}}
 // (ABPT 12-15, review #7) LIBRARY / BOARD / PC read nothing from the job feed either: a tick redrew all of LIBRARY (140-270 ms) every ~1.5 s
 function _jobsRedraw(){if(activeTab!=='augur'){_tbSwap('tb-queue',_tbQueueHtml());return;}   // (board 497) LEDGER and the other tabs have the dials too: a test that began while one was open never showed
-  if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc'
+  if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='sweeps'||augurSub==='board'||augurSub==='pc'
   ||augurSub==='paper2'||augurSub==='qqqpaper'||augurSub==='cmp2')   // (speed 12-27, board 397) both paper ledgers, COMPARE and EXPLORE read nothing from the job feed: each progress write redrew the whole ledger
   &&_tbSwap('tb-queue',_tbQueueHtml()))return;
   if(augurSub==='exec2'&&_tbSwap('tb-queue',_tbQueueHtml())&&_bbSwap())return;   // (board 498) a progress beat changes the numbers in place
@@ -31891,7 +31938,7 @@ function renderApp(){
   // and RESEARCH, the same PAPER TRADE pattern just above - remember whether LIBRARY was open so
   // the BUILDER strip button returns to it (see the [data-asubtop] handler below). RESEARCH no
   // longer remembers REFERENCE (owner 2026-10-11): it always opens on RESEARCH, where ML RESEARCH is.
-  if(activeTab==='augur'&&(augurSub==='exec2'||augurSub==='lib')){try{localStorage.setItem('el_builderSub',augurSub);}catch(e){}}
+  if(activeTab==='augur'&&(augurSub==='exec2'||augurSub==='lib'||augurSub==='sweeps')){try{localStorage.setItem('el_builderSub',augurSub);}catch(e){}}
   // ONE ROW OF TABS: remember which HOME subtab (REAL / NT8 PAPER / WEBULL PAPER) was open so the
   // HOME button returns to it.
   {const _hs=activeTab==='home'?'real':((activeTab==='augur'&&(augurSub==='paper2'||augurSub==='qqqpaper'))?augurSub:'');
@@ -31984,7 +32031,7 @@ function renderApp(){
   // BUILDER/RESEARCH light up for their folded-in inner toggle too (augurSub 'lib'/'ref') only
   // when they are actually standing in for it - i.e. NOT when oldtabs still gives 'lib'/'ref'
   // their own dedicated top-level button, which would otherwise light up twice at once.
-  const _libLit=!_oldStrip&&augurSub==='lib',_refLit=!_oldStrip&&augurSub==='ref';
+  const _libLit=!_oldStrip&&(augurSub==='lib'||augurSub==='sweeps'),_refLit=!_oldStrip&&augurSub==='ref';
   // ONE ROW OF TABS (see NAV_ROW): HOME stays lit on its paper subtabs, BUILDER / RESEARCH on their
   //   LIBRARY / REFERENCE toggles. augurSub survives a trip to HOME, so every backtester tab also
   //   checks activeTab. The icon hides on a phone so the whole row fits on one line.
@@ -32011,8 +32058,8 @@ function renderApp(){
     _subPills=_pillGrp(HOME_SUBS.map(h=>_pill('homesub',h[0],_cur,h[1],h[2])).join(''));
   } else if(_oldStrip&&activeTab==='augur'&&(augurSub==='paper2'||augurSub==='qqqpaper')){
     _subPills=_pillGrp(_pill('papersub','paper2',augurSub,'NT8 FUTURES','NinjaTrader paper legs')+_pill('papersub','qqqpaper',augurSub,'WEBULL QQQ','Webull paper trading (QQQ shares)'));
-  } else if(!_oldStrip&&activeTab==='augur'&&(augurSub==='exec2'||augurSub==='lib')){
-    _subPills=_pillGrp(_pill('buildersub','exec2',augurSub,'BUILDER','Build and queue a run')+_pill('buildersub','lib',augurSub,'LIBRARY','Saved strategy files'));
+  } else if(!_oldStrip&&activeTab==='augur'&&(augurSub==='exec2'||augurSub==='lib'||augurSub==='sweeps')){
+    _subPills=_pillGrp(_pill('buildersub','exec2',augurSub,'BUILDER','Build and queue a run')+_pill('buildersub','lib',augurSub,'LIBRARY','Saved strategy files')+_pill('buildersub','sweeps',augurSub,'SWEEPS','Every round of the page checks on the desktop'));
   } else if(!_oldStrip&&activeTab==='augur'&&(augurSub==='research'||augurSub==='ref')){
     _subPills=_pillGrp(_pill('researchsub','research',augurSub,'PAPERS','Every paper and study read, with its verdict - and the backtesting stack under them')+_pill('researchsub','ref',augurSub,'REFERENCE','Cross-strategy parameter reference'));
   }
@@ -32129,7 +32176,7 @@ function renderApp(){
   // TABS-NAV COLLAPSE: 'lib'/'ref' dropped out of the ASUBS membership test when they left the
   // top-level strip, so they are named here explicitly - a session already parked on either one
   // (BUILDER's or RESEARCH's inner toggle) must not get bounced back to LIBRARY on every visit.
-  wrap.querySelectorAll('[data-master]').forEach(b=>{b.onclick=()=>{const m=b.dataset.master;if(m==='backtester'){activeTab='augur';if(!ASUBS.some(s=>s[0]===augurSub)&&augurSub!=='qqqpaper'&&augurSub!=='lib'&&augurSub!=='ref')augurSub='lib';}else{if(activeTab==='augur'){activeTab=_liveLogTab(window._lastLogTab||'home');if(activeTab==='overview'&&!window.LOG_OVERVIEW_ESCAPE_HATCH)activeTab='home';}}renderApp();};});
+  wrap.querySelectorAll('[data-master]').forEach(b=>{b.onclick=()=>{const m=b.dataset.master;if(m==='backtester'){activeTab='augur';if(!ASUBS.some(s=>s[0]===augurSub)&&augurSub!=='qqqpaper'&&augurSub!=='lib'&&augurSub!=='sweeps'&&augurSub!=='ref')augurSub='lib';}else{if(activeTab==='augur'){activeTab=_liveLogTab(window._lastLogTab||'home');if(activeTab==='overview'&&!window.LOG_OVERVIEW_ESCAPE_HATCH)activeTab='home';}}renderApp();};});
   wrap.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>{activeTab=b.dataset.tab;window._lastLogTab=b.dataset.tab;renderApp();};});
   // HOME returns to whichever of its subtabs was open last (el_homeSub, written at the top of
   // renderApp) - the same way BUILDER returns to LIBRARY.
@@ -32143,7 +32190,7 @@ function renderApp(){
   document.querySelectorAll('[data-laymenu]').forEach(c=>{c.onclick=(e)=>{e.stopPropagation();e.preventDefault();_layMenuOpen(c);};});
   wrap.querySelectorAll('[data-asubtop]').forEach(b=>{b.onclick=()=>{activeTab='augur';augurSub=b.dataset.asubtop;
     if(augurSub==='paper2'){let _lp='';try{_lp=localStorage.getItem('el_paperSub')||'';}catch(e){}if(_lp==='qqqpaper')augurSub='qqqpaper';}
-    else if(!_oldStrip&&augurSub==='exec2'){let _lb='';try{_lb=localStorage.getItem('el_builderSub')||'';}catch(e){}if(_lb==='lib')augurSub='lib';}
+    else if(!_oldStrip&&augurSub==='exec2'){let _lb='';try{_lb=localStorage.getItem('el_builderSub')||'';}catch(e){}if(_lb==='lib'||_lb==='sweeps')augurSub=_lb;}
     augurRunSel=null;augurLibSel=null;augurLibDel=false;augurLibMsg='';renderApp();};});
   // STUDIES split toggle. APREF is not built yet at this point in renderApp, so it writes
   //   augurPrefs directly - the same way the toggle above it reads them - and re-renders.
@@ -45673,6 +45720,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // BUILDER - the order-ticket builder (BUILDER β until owner 2026-09-14 said "migrate β"). It all
       //   lives in the _bb* functions beside _liveJobs; this branch only hands them renderApp's helpers.
       body=_bbHtml(_bbCtx());
+    }else if(augurSub==='sweeps'){
+      body=_swHtml();
     }else if(augurSub==='lib'){
       const sl=metaStrats||[];
       const selS=augurLibSel?sl.find(s=>s.file===augurLibSel):null;
@@ -68237,6 +68286,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       setQuiet(v!=='off',v==='skip',(v==='off')?'switched off from the web':'switched on from the web');};});
     if(augurSub==='launch'){const rb=el('au-run');if(rb)rb.onclick=async()=>{const inst=el('au-inst').value,sess=el('au-sess').value;const job={strategy:el('au-strat').value,instrument:inst,timeframe:el('au-tf').value,session:sess,source:sess==='rth'?'tv':null,params:{vol_filter:parseFloat(el('au-vol').value)||0},cost_pts:5.66/(inst==='NQ'?20:50),mult:inst==='NQ'?20:50,mc_sims:1000,status:'queued',createdAt:firebase.firestore.FieldValue.serverTimestamp()};rb.textContent='QUEUED…';rb.disabled=true;try{await btRef.add(job);}catch(e){alert('Queue failed: '+e.message);}renderApp();};}
     else if(augurSub==='exec2'){_bbWire(content,_bbCtx());}
+    else if(augurSub==='sweeps'){_swWire(content);}
     else if(augurSub==='cmp'||_c2Old){
       // on EXPLORE the tab's own buttons are wired as well as the board's, because the
       //   screen switcher above the board belongs to COMPARE BETA, not to the old tab.
