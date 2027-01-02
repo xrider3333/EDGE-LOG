@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.03';
+const VERSION='103.04';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3309,6 +3309,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.04',date:'2027-01-02',notes:['The warning before a repeat works again for finished tests that have a run number. It names the run and its date and stays a question, nothing is blocked. A running test whose search is over says so: search done, now its checks.']},
   {v:'103.03',date:'2027-01-02',notes:['BUILDER Full validate: one press now queues AV1 and AV2 together. AV1 (1-year lockbox), AV2 (4-year lockbox) and the shorter checks can still be picked alone. If one of the two does not get through, the page says which.']},
   {v:'103.02',date:'2027-01-02',notes:['RUNNING TESTS show that they are alive: a dot in the header pulses with every sign of life and turns grey after 3 minutes without one. BUILDER counts the seconds since the last sign and shows the settings tried, tenths of a percent, and the time left in the current part once it can be measured.']},
   {v:'103.00',date:'2027-01-02',notes:['BUILDER has the look of LEDGER: latest result and running tests in a sidebar on the left, four tiles, a calendar of finished tests and a table of all of them. Names show family, run number and market.']},
@@ -5290,7 +5291,10 @@ const DUPE_FIELDS=['type','strategy','kind','date_from','date_to','instrument','
   'source','session','mult','cost_pts','commission_usd','slippage_pts','preset','discover',
   'n_trials','n_rounds','wf_folds','wf_mode','lockbox_months','lockbox','min_trades',
   'transfer_to','dsr','oos','top_n','grid','params','ml_filter','ml_threshold','sizing',
-  'book_legs','run_id','book_sizing','legs','wf_cut'];   // book jobs carry their legs as 'legs'; a sized book is not a repeat of its raw twin (2026-10-03, matches api/dupe_guard.py)
+  'book_legs','run_id','book_sizing','legs','wf_cut','warm_days','select_oos_topk','auto_expand'];   // book jobs carry their legs as 'legs'; a sized book is not a repeat of its raw twin (2026-10-03, matches api/dupe_guard.py)
+// for these types run_id is a result the runner writes at the end, not a setting: left out. Elsewhere (sizing of a run) it is an input and counts. Same list as RUN_ID_IS_RESULT in api/dupe_guard.py
+const DUPE_RUN_ID_IS_RESULT=['grid','auto','walkforward','ai_optimize','ai_evolve','validate','gate_validate','book'];
+const _dupeView=(job,f)=>(f==='run_id'&&DUPE_RUN_ID_IS_RESULT.indexOf((job||{}).type)>=0)?null:_dupeNorm((job||{})[f]);
 const _dupeNorm=v=>{
   if(v===null||v===undefined||v==='')return null;
   if(typeof v==='boolean')return v;
@@ -5301,13 +5305,13 @@ const _dupeNorm=v=>{
 };
 const dupeFingerprint=job=>{
   const view={};
-  DUPE_FIELDS.forEach(f=>{const n=_dupeNorm((job||{})[f]);if(n!==null&&!(f==='wf_cut'&&n==='bar'))view[f]=n;});   // 'bar' = the cut of every job without the field
+  DUPE_FIELDS.forEach(f=>{const n=_dupeView(job,f);if(n!==null&&!(f==='wf_cut'&&n==='bar'))view[f]=n;});   // 'bar' = the cut of every job without the field
   return JSON.stringify(view,Object.keys(view).sort());
 };
 const dupeDiff=(a,b)=>{
   const out=[];
   DUPE_FIELDS.forEach(f=>{
-    const x=JSON.stringify(_dupeNorm((a||{})[f])),y=JSON.stringify(_dupeNorm((b||{})[f]));
+    const x=JSON.stringify(_dupeView(a,f)),y=JSON.stringify(_dupeView(b,f));
     if(x!==y)out.push(f);
   });
   return out;
@@ -5316,9 +5320,9 @@ const dupeDiff=(a,b)=>{
 // and it always offers to go ahead, because a rerun is sometimes exactly the point.
 const dupeAsk=d=>{
   const who=d.runId?('run #'+runShown(d.runId)):('an earlier job '+String(d.job.id||'').slice(0,8));
-  const head=(d.status==='done')?('You have already run this. '+who+' finished this exact configuration on '+d.when+'.'):('This is already '+d.status+'. '+who+' has this exact configuration.');
-  const many=(d.n>1)?(' It has been queued '+d.n+' times already.'):'';
-  return head+'\n\nSame strategy file, same date window, same data source and session, the same costs and the same search settings.'+many+'\n\nRunning it again will produce the same figures. That is worth doing to confirm reproducibility, or if you meant to use newer data, in which case check the date window before continuing.'+'\n\nQueue it anyway?';
+  const head=(d.status==='done')?('Same settings as '+who+', of '+d.when+'.'):('Same settings as '+who+', which is already '+d.status+'.');
+  const many=(d.n>1)?(' '+d.n+' tests have these settings.'):'';
+  return head+many+'\n\nThe prices or the program may have changed since, so the result can differ.\n\nOK = queue it anyway. Cancel = leave it out.';
 };
 // a walk-forward job still in the queue gets the cut of new runs from the runner that takes it (api/runner.py stamp_wf_cut); the page never writes the field itself
 const _dupeCut=j=>(j&&(j.type==='validate'||j.type==='walkforward')&&!j.wf_cut&&String(j.status||'queued').toLowerCase()==='queued')?Object.assign({},j,{wf_cut:'session'}):j;
@@ -11393,8 +11397,8 @@ function _runStageTxt(j){try{const r=j&&j.run_stage;if(!r||!r.stage)return '';
   const dur=m=>(m>=60?(Math.floor(m/60)+' h '+(m%60)+' m'):(m+' min'));
   const a=ms(r.stage_at),now=Date.now();
   const nm={stage_a:'search',stage_b:'walk-forward',selection:'selection',lockbox:'lockbox',whole_run:'whole run',surrogate:'surrogate',gate:'ML gate',pills:'reports'}[r.stage]||String(r.stage).replace(/_/g,' ');
-  const tr=(+r.of>0&&r.done!=null),closing=tr&&r.stage==='stage_a'&&+r.done>=+r.of;   // the search is over, its closing checks count no settings
-  return nm+(r.stage_n?(', part '+r.stage_n+' of '+(r.stage_m||8)):'')+(closing?' · closing checks':(tr?(' · '+(+r.done).toLocaleString()+' of '+(+r.of).toLocaleString()+' settings tried'):''))
+  const tr=(+r.of>0&&r.done!=null),closing=r.stage==='stage_a'&&(tr?+r.done>=+r.of:(+j.progress||0)>=(j.discover==='evolve'?55:40));   // the search is over, its closing checks count no settings
+  return (closing?'search done, now its checks':nm)+(r.stage_n?(', part '+r.stage_n+' of '+(r.stage_m||8)):'')+(closing?'':(tr?(' · '+(+r.done).toLocaleString()+' of '+(+r.of).toLocaleString()+' settings tried'):''))
     +(a?(' · '+dur(Math.max(0,Math.round((now-a)/60000)))+' in this part'):'');}catch(e){return '';}}
 // SIGN OF LIFE (board 499, owner 2 January: "need to be able to look and see if its still in progress"). Everything here reads the job feed the page already
 //   holds. _hbMem[id]: the last heartbeat seen and when it came in (the dot's pulse), the settings tried at each heartbeat (the time left), and whether this job writes tenths.

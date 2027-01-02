@@ -25,7 +25,8 @@ numbers a job produces:
   * searched how     -> preset, discover, n_trials, n_rounds, wf_folds, wf_mode, wf_cut,
                         lockbox_months, lockbox, min_trades, transfer_to, dsr, oos,
                         top_n, grid, params, ml_filter, ml_threshold, sizing,
-                        book_legs, run_id, book_sizing, legs
+                        book_legs, book_sizing, legs, warm_days, select_oos_topk, auto_expand,
+                        run_id (only where it is an input, see RUN_ID_IS_RESULT)
 
 Deliberately EXCLUDED, because two jobs differing only in these compute the same thing:
   note (free text - the four real duplicates carried DIFFERENT notes), provider, workers,
@@ -66,7 +67,16 @@ MATERIAL_FIELDS = (
     # Where a walk-forward slice starts (12-27, auto.wf_fold_specs). Older jobs carry no field and keep their
     # fingerprint, so a new job (the runner stamps "session") is not taken for a repeat of one with the old cut.
     "wf_cut",
+    # Inputs of a validate that change its numbers and were missing here (board 498): #409 and #410 differ only in
+    # warm_days. Absent on a job = its own value, so such a pair is not called a repeat.
+    "warm_days", "select_oos_topk", "auto_expand",
 )
+
+# For these job types run_id is a RESULT: the runner writes the number of the finished run onto the job (api/runner.py,
+# after _persist_run). Comparing it made every finished test with a run number differ from a new one, so the warning
+# never came (board 498). Every other job that carries a run_id takes it as an INPUT (kind "sizing": which run to
+# size), and there it counts. The web page holds the same list (index.html DUPE_RUN_ID_IS_RESULT).
+RUN_ID_IS_RESULT = ("grid", "auto", "walkforward", "ai_optimize", "ai_evolve", "validate", "gate_validate", "book")
 
 # Fields this module writes onto job docs. Never part of a fingerprint.
 REPEAT_FIELDS = ("repeat_of", "repeat_of_run", "repeat_of_at", "fingerprint", "run_id")
@@ -100,6 +110,8 @@ def material_view(job):
     for f in MATERIAL_FIELDS:
         nv = _norm((job or {}).get(f))
         if f == "wf_cut" and nv == "bar":       # the cut of every job without the field: the same work
+            continue
+        if f == "run_id" and (job or {}).get("type") in RUN_ID_IS_RESULT:
             continue
         if nv is not None:
             view[f] = nv
@@ -220,10 +232,9 @@ def describe(match, run_id=None):
     rid = run_id or match.get("run_id")
     who = ("run #%s" % rid) if rid else ("job %s" % str(match.get("job_id"))[:8])
     if match.get("status") == "done":
-        return ("This is a REPEAT of %s, which already finished this exact configuration "
-                "on %s. Same strategy file, same date window, same data source and the "
-                "same search settings." % (who, match.get("when")))
-    return ("This duplicates %s, which is already %s with this exact configuration."
+        return ("Same settings as %s, of %s. The prices or the program may have changed since, "
+                "so the result can differ." % (who, match.get("when")))
+    return ("Same settings as %s, which is already %s."
             % (who, match.get("status")))
 
 
