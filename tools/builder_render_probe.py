@@ -450,8 +450,8 @@ def main():
             fails.append('%s: queue count line reads %r' % (nm, r.get('countText')))
         if r.get('runRows') != 1:
             fails.append('%s: expected 1 running row, got %s' % (nm, r.get('runRows')))
-        if '29%' not in (r.get('runRowText') or ''):
-            fails.append('%s: running row does not show 29%% -- %r' % (nm, r.get('runRowText')))
+        if '29.0%' not in (r.get('runRowText') or ''):
+            fails.append('%s: running row does not show 29.0%% -- %r' % (nm, r.get('runRowText')))
         if not r.get('runRowHasPause'):
             fails.append('%s: running row has no data-bbctl="pause" control' % nm)
         if r.get('runRowHasRun'):
@@ -495,8 +495,8 @@ def main():
         chip = r.get('firstChipText') or ''
         if 'ENGUQ' not in chip:
             fails.append('%s: first chip does not name the running strategy -- %r' % (nm, chip))
-        if '29%' not in chip:
-            fails.append('%s: first chip does not show 29%% -- %r' % (nm, chip))
+        if '29.0%' not in chip:
+            fails.append('%s: first chip does not show 29.0%% -- %r' % (nm, chip))
 
         # sub-tab strip: exactly one BUILDER, no beta mark, the retired button is gone
         if r.get('subExec2Count') != 1:

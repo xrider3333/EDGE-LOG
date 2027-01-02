@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.06';
+const VERSION='103.07';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3309,6 +3309,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.07',date:'2027-01-02',notes:['The percent of a running test moves: tenths as the test reports them, or, where it reports nothing for minutes, an estimate from the time, marked with ~ (the last reported figure is in the hover).']},
   {v:'103.06',date:'2027-01-02',notes:['BUILDER is compact: the sizes of LEDGER, one line per test in the sidebar, and the explaining sentences in the hover. Form, calendar, Run box and the first finished tests fit on one screen.']},
   {v:'103.04',date:'2027-01-02',notes:['The warning before a repeat works again for finished tests that have a run number. It names the run and its date and stays a question, nothing is blocked. A running test whose search is over says so: search done, now its checks.']},
   {v:'103.03',date:'2027-01-02',notes:['BUILDER Full validate: one press now queues AV1 and AV2 together. AV1 (1-year lockbox), AV2 (4-year lockbox) and the shorter checks can still be picked alone. If one of the two does not get through, the page says which.']},
@@ -11415,14 +11416,45 @@ function _jobLife(b){const id=String((b&&b.id)||''),hb=_bbMs(b&&b.heartbeat_at),
   return {age:age,silent:age!=null&&age>=HB_SILENT_MS,beat:!!M.at&&now-M.at<1500,mem:M};}
 function _jobAgo(ms){const s=Math.round(ms/1000);if(s<120)return s+' s';const m=Math.floor(s/60);return m<120?(m+' min'):(Math.floor(m/60)+' h');}
 function _jobAlive(b){const L=_jobLife(b);return L.age==null?'':(L.silent?('silent '+_jobAgo(L.age)):('alive '+_jobAgo(L.age)+' ago'));}
-// percent: a tenth when the record carries tenths (a job that once wrote one keeps the form, so 41 does not jump to 41.2), else the whole figure of old
-function _jobPct(b){const p=Math.max(0,Math.min(100,+(b&&b.progress)||0)),M=_jobLife(b).mem;if(p%1||+((b.run_stage||{}).of)>0)M.dec=1;return M.dec?p.toFixed(1):String(Math.round(p));}
+// PERCENT THAT MOVES (board 499, owner 2 January: "sober 40%, can we expand to decmials so i can see the progress as opposed to it just showing 40% for minutes on end").
+//   A program that counts settings sends tenths: shown as they are. An older program, and the parts that count nothing (the checks after the search, everything after the
+//   walk-forward), stand still for minutes: there the figure is ESTIMATED from the time in the part and marked with ~. It never runs backwards, never reaches the next figure
+//   the test can report (it slows down before it), and stops when the test is silent or paused.
+//   How long each part takes, in lengths of the same test's own search: the middle of 86 finished validates (2 January). [starts at, length, percent from, percent to]
+const BB_PART={stage_b:[2.88,4.95,40,90],selection:[7.83,.32,90,92],lockbox:[8.15,.03,92,92.5],whole_run:[8.18,.08,92.5,93],surrogate:[8.26,.02,93,93.3],gate:[8.28,.88,93.3,99],pills:[9.16,.1,99,99.9]};
+function _jobPctMem(){if(!window._pctMem){let m={};try{m=JSON.parse(localStorage.getItem('el_jobpct')||'{}')||{};}catch(e){}Object.keys(m).forEach(k=>{if(!(Date.now()-m[k].seen<3*864e5))delete m[k];});window._pctMem=m;}return window._pctMem;}
+function _jobPctFig(b){
+  const r=(b&&b.run_stage)||{},p=Math.max(0,Math.min(100,+(b&&b.progress)||0)),hb=_bbMs(b&&b.heartbeat_at),now=Math.min(Date.now(),hb?hb+HB_SILENT_MS:Infinity),st=_bbMs(b&&b.startedAt),A=_jobPctMem(),id=String((b&&b.id)||'');
+  let Z=A[id],dirty=0;
+  if(!Z||Z.st!==st){Z=A[id]={st:st,p:p,at:now,first:1,shown:0,step:1,n:0,seen:now};dirty=1;}
+  if(p!==Z.p){if(p<Z.p)Z.shown=0;else if(now-Z.seen<120000){const d=Math.max(1,p-Z.p);Z.step=Z.n?Math.min(Z.step,d):d;Z.n++;}   // how far apart the figures of this test lie
+    Z.p=p;Z.at=now;Z.first=0;dirty=1;}
+  if((p%1||+r.of>0)&&!Z.dec){Z.dec=1;dirty=1;}
+  const counting=Z.dec&&((+r.of>0&&+r.done<+r.of)||!r.stage);
+  if(!counting&&p<100&&String(b.status||'').toLowerCase()!=='paused'){
+    const ms=v=>{const t=Date.parse(v||'');return isFinite(t)?t:0;},sa=ms(r.stage_at)||st,ra=ms(r.run_at)||st,P=BB_PART[r.stage],plain=b.discover!=='evolve';let T0=Z.at,D=0,lo=p,cap=0;
+    if(r.stage==='stage_a'&&plain&&p>=40){if(!Z.first&&!Z.S&&Z.at>sa){Z.S=Z.at-sa;dirty=1;}   // the search took this long; its checks usually take 1.9 times that
+      if(Z.S)D=1.88*Z.S;else{const g=Math.max(3e5,Z.at-sa)/2;D=1.88*g;T0=Z.at-sa>3e5?sa+g:Z.at;}cap=1;}
+    else if(P&&plain&&p>=40){const len=Z.S||(ra&&sa>ra?(sa-ra)/P[0]:6e5);
+      if(r.stage==='stage_b'){cap=Math.min(Z.step,90-p);if(p>40)D=(Z.at-sa)/(p-40)*cap;else{D=P[1]*len/50*cap;T0=sa;}}
+      else{lo=Math.max(p,P[2]);cap=P[3]-lo;D=P[1]*len;T0=sa;}}
+    else if(p>0){cap=Math.min(1,100-p);D=(Z.at-sa)/p;}
+    if(D>0&&cap>0){const x=Math.max(0,(now-T0)/D),f=x<.5?x:.5+.48*(1-Math.exp(-(x-.5)/.48));lo+=cap*f;}
+    if(lo>Z.shown)Z.shown=Math.min(99.9,lo);}
+  if(p>=Z.shown)Z.shown=p;
+  if(dirty||now-Z.seen>30000){Z.seen=now;try{localStorage.setItem('el_jobpct',JSON.stringify(A));}catch(e){}}else if(!Z.w||Date.now()-Z.w>1000){Z.w=Date.now();Z.seen=now;}
+  // the checks after the search have one percent of room for most of an hour: hundredths there, or the figure would look stuck
+  const fine=r.stage==='stage_a'&&p>=40&&p<41&&Z.shown>p&&b.discover!=='evolve';return {v:Z.shown,est:Z.shown-p>=(fine?.01:.05),p:p,d:fine?2:1};}
+function _jobPct(b){const F=_jobPctFig(b);const k=F.est&&F.d===2?100:10;return (F.est?'~':'')+(Math.floor(F.v*k+1e-6)/k).toFixed(k===100?2:1);}
+function _jobPctTip(b){const F=_jobPctFig(b);return F.est?('estimated from time, the last reported figure is '+(F.p%1?F.p.toFixed(1):F.p)+'%'):'as the test reports it';}
 // time left IN THIS PART, only out of movement this page saw itself: three heartbeats or more, over three minutes or more, with the count going up
 function _jobLeft(b){const M=_jobLife(b).mem,r=b.run_stage||{},A=M.S[0],Z=M.S[M.S.length-1];if(M.S.length<3||!(+r.of>0)||Z[0]-A[0]<180000||!(Z[1]>A[1])||Z[1]>=+r.of)return '';
   const m=Math.ceil((+r.of-Z[1])*(Z[0]-A[0])/(Z[1]-A[1])/60000);return 'about '+(m>=120?(Math.round(m/60)+' h'):(m+' min'))+' left in this part';}
 // once a second: only the words "alive 8 s ago" change. A job that falls silent sends nothing, so the dials are drawn again when a minute of silence is full
 function _hbTick(){try{if(document.hidden)return;const R=_liveJobs().running;if(!R.length)return;
   document.querySelectorAll('[data-hbago]').forEach(el=>{const b=R.find(x=>String(x.id)===el.dataset.hbago);if(!b)return;const t=_jobAlive(b);if(el.textContent!==t)el.textContent=t;const d=el.previousElementSibling,L=_jobLife(b);if(d){d.classList.toggle('off',L.silent);if(!L.beat)d.classList.remove('beat');}});
+  const F={};document.querySelectorAll('[data-hbpct]').forEach(el=>{const id=el.dataset.hbpct,b=R.find(x=>String(x.id)===id);if(!b||String(b.status).toLowerCase()==='paused')return;const t=F[id]||(F[id]=[_jobPct(b)+'%',_jobPctTip(b),_jobPctFig(b).v]);if(el.textContent!==t[0])el.textContent=t[0];
+    if(el.classList.contains('bb-jv')){if(el.title!==t[1])el.title=t[1];const i=el.closest('.bb-job').querySelector('.bb-prog i');if(i)i.style.width=t[2].toFixed(1)+'%';}});
   const sg=R.map(b=>{const L=_jobLife(b);return L.silent?(b.id+Math.floor(L.age/60000)):'';}).join();if(sg!==(window._hbSig||'')){window._hbSig=sg;_tbSwap('tb-queue',_tbQueueHtml());}}catch(e){}}
 if(!window._hbTimer)window._hbTimer=setInterval(_hbTick,1000);
 // ── BUILDER in LEDGER's look (board 498): the finished tests behind the tiles, the calendar and the table ──
@@ -11511,8 +11543,8 @@ function _bbSide(X){
     +(nr?BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=_jobPct(b),np=_jobNoPct(b),mn=_jobMins(b),note=_jobIsNote(b),sg=_runStageTxt(b),LF=_jobLife(b),al=pz?'':_jobAlive(b),lf=pz||LF.silent?'':_jobLeft(b);
       const r=b.run_stage||{},tip=[note?(String(b.note||'').trim()||'Research'):_bbJobType(b),mn==null?'no start time':('running for '+mn+' min'),_bbPc(b),sg,lf].filter(Boolean).join(' · ');
       const ln=[note?(mn==null?'':(mn+' min')):_runStageShort(b),lf?lf.replace(' in this part',''):'',note?'':_bbPc(b)].filter(Boolean).join(' · '),ic=(k,l,t,c)=>'<button type="button" class="bb-ic'+(c||'')+'" data-bbctl="'+k+'" data-id="'+E(b.id)+'" title="'+l+'" aria-label="'+l+' '+E(nm(b))+'">'+t+'</button>';
-      return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b></div>'+(note?'':((pz?ic('run','Resume','▶'):ic('pause','Pause','❚❚'))+ic('stop','Stop','■',' stop')))+'<span class="bb-jv">'+(pz?'Paused':(np?'running':(pct+'%')))+'</span></div>'
-        +'<div class="bb-prog'+(pz?' pz':'')+(np?' np':'')+'"><i style="width:'+(np?100:pct)+'%"></i></div>'
+      return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b></div>'+(note?'':((pz?ic('run','Resume','▶'):ic('pause','Pause','❚❚'))+ic('stop','Stop','■',' stop')))+'<span class="bb-jv"'+(pz||np?'':(' data-hbpct="'+E(b.id)+'" title="'+E(_jobPctTip(b))+'"'))+'>'+(pz?'Paused':(np?'running':(pct+'%')))+'</span></div>'
+        +'<div class="bb-prog'+(pz?' pz':'')+(np?' np':'')+'"><i style="width:'+(np?100:_jobPctFig(b).v.toFixed(1))+'%"></i></div>'
         +'<small class="bb-js" title="'+E(tip)+'">'+(al?'<i class="hb-dot'+(LF.silent?' off':'')+(LF.beat?' beat':'')+'"></i><span data-hbago="'+E(b.id)+'">'+al+'</span>'+(ln?' · ':''):'')+E(ln)+'</small></div>';}).join(''):'<div class="bb-empty">Nothing is running.</div>');
   S.next=nw?('<div class="bb-qs">Up next</div>'+BQ.waiting.map((b,i)=>{const ts=_btTs(b);
     return '<div class="bb-job" data-bbjob="'+E(b.id)+'" data-bbwaitrow="'+E(b.id)+'"><span class="bb-pos">'+(i+1)+'</span><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b))+' · '+(ts?E('queued '+_bbAgo(ts)):'<span class="bb-warnc" data-bbnots="1" title="This job carries no queued-at time, which is what a job written straight into the queue by a script looks like. It is listed last because its real place in line cannot be read from the web.">no timestamp</span>')+(b.waitNote?' · <span class="bb-warnc" data-bbwaitnote="1">'+E(b.waitNote)+'</span>':'')+'</small></div>'
@@ -31499,7 +31531,7 @@ function _tbQueueHtml(){
         for(const j of shown){
           const stt=String(j.status||'').toLowerCase();
           const isRun=(stt==='running'||stt==='paused');
-          const pct=isRun?Math.max(0,Math.min(100,j.progress||0)):0,LF=_jobLife(j),silent=isRun&&stt!=='paused'&&LF.silent;
+          const pct=isRun?(_jobNoPct(j)?0:_jobPctFig(j).v):0,LF=_jobLife(j),silent=isRun&&stt!=='paused'&&LF.silent;
           const hb=_ms(j.heartbeat_at);
           const hbMin=hb?Math.round((Date.now()-hb)/60000):null;
           // Five minutes of silence from a job that claims to be running is a dead worker.
@@ -31534,7 +31566,7 @@ function _tbQueueHtml(){
           const started=_ms(j.startedAt);
           const runMin=started?Math.round((Date.now()-started)/60000):null;
           const tip=(isRun
-              ?(nm+' - '+(stt==='paused'?'PAUSED at ':'running, ')+(_jobNoPct(j)?'no percentage reported':(_jobPct(j)+'%'))
+              ?(nm+' - '+(stt==='paused'?'PAUSED at ':'running, ')+(_jobNoPct(j)?'no percentage reported':(_jobPct(j)+'% ('+_jobPctTip(j)+')'))
                 +(runMin!==null?(', going '+_dur(runMin)):'')
                 +(_runStageTxt(j)?(', '+_runStageTxt(j)):'')+(_nt&&j.note?('. '+String(j.note).replace(/</g,'&lt;')):'')
                 +(stale?('. STALLED: its last heartbeat was '+_dur(hbMin)+' ago, so this percentage is frozen and the worker behind it is almost certainly gone. '+(_nt?'':' A runner restart kills the job but leaves the record on running; the boot sweep requeues it, or requeue it yourself in BUILDER.'))
@@ -31547,7 +31579,7 @@ function _tbQueueHtml(){
             +'<span style="opacity:.92">'+String(short).toUpperCase()+((_seen[short]=(_seen[short]|0)+1)>1?('·'+_seen[short]):'')+'</span>'
             +(failed?'<span style="opacity:.8;margin-left:4px">FAILED</span>'
               :(isRun?('<span style="opacity:.65;margin-left:4px">'
-                       +(silent?('silent '+_jobAgo(LF.age)):(stt==='paused'?'PAUSED':(_jobNoPct(j)?(runMin==null?'running':((window.innerWidth>900?'running ':'')+_dur(runMin))):(_jobPct(j)+'%'))))+'</span>')
+                       +(silent?('silent '+_jobAgo(LF.age)):(stt==='paused'?'PAUSED':(_jobNoPct(j)?(runMin==null?'running':((window.innerWidth>900?'running ':'')+_dur(runMin))):('<span data-hbpct="'+String(j.id).replace(/[^\w-]/g,'')+'">'+_jobPct(j)+'%</span>'))))+'</span>')
                      :'<span style="opacity:.5;margin-left:4px">WAIT</span>'))
             +'</span>';
         }
