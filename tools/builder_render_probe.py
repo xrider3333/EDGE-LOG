@@ -189,11 +189,11 @@ PROBE_HTML = """<!DOCTYPE html>
 
       out.augurSubAfterRedirect=w.eval("typeof augurSub!=='undefined'?augurSub:null");
 
-      // ── shape: [data-bb] > .bb-shell > (.bb-main, aside.bb-rail) ──
+      // ── shape (board 498): [data-bb] > LEDGER's frame .bb-fr > (.bb-main in the top, aside.bb-rail in the side) ──
       out.hasBB=!!d.querySelector('[data-bb]');
-      out.hasShell=!!d.querySelector('.bb-shell');
-      out.hasMain=!!d.querySelector('.bb-shell>.bb-main');
-      out.hasRailEl=!!d.querySelector('.bb-shell>aside.bb-rail');
+      out.hasShell=!!d.querySelector('.lg-frame.bb-fr');
+      out.hasMain=!!d.querySelector('.bb-fr>.lg-frame-top>.bb-main');
+      out.hasRailEl=!!d.querySelector('.bb-fr>.lg-frame-side aside.bb-rail');
 
       // ── header ──
       out.hasStrat=!!d.getElementById('bb-strat');
@@ -214,7 +214,7 @@ PROBE_HTML = """<!DOCTYPE html>
       var lastBig=d.querySelector('.bb-last .bb-big');
       out.lastBig=lastBig?lastBig.textContent.trim():null;
       var lastSub=d.querySelector('.bb-last .bb-lastsub');
-      out.lastSub=lastSub?lastSub.textContent.trim():null;
+      out.lastSub=lastSub?[].map.call(d.querySelectorAll('.bb-last .bb-lastsub'),function(e){return e.textContent.trim();}).join(' | '):null;
       var bookRow=d.querySelector('[data-bbrecentrow="job_book"]');
       out.bookRowText=bookRow?bookRow.textContent.replace(/\\s+/g,' ').trim():null;
       var cnt=d.querySelector('[data-bbcount]');
@@ -241,8 +241,8 @@ PROBE_HTML = """<!DOCTYPE html>
 
       out.recentRows=d.querySelectorAll('[data-bbrecentrow]').length;
       var qCard=d.querySelector('.bb-q');
-      var qHtml=qCard?qCard.innerHTML:'';
-      out.hasReuseChip=qHtml.indexOf('\\u267b 180/500')>=0;
+      var qHtml=[].map.call(d.querySelectorAll('.bb-q'),function(e){return e.textContent;}).join(' ');
+      out.hasReuseChip=qHtml.indexOf('\\u267b\\u00a0180/500')>=0;
       out.hasRepeatChip=qHtml.indexOf('repeat of #304')>=0;
       var doneARow=d.querySelector('[data-bbrecentrow="job_done_a"]');
       out.doneARunId=doneARow?doneARow.getAttribute('data-bbrun'):null;
@@ -261,15 +261,17 @@ PROBE_HTML = """<!DOCTYPE html>
       out.subExecCount=d.querySelectorAll('[data-asubtop="exec"]').length;
 
       // ── layout ──
-      var shell=d.querySelector('.bb-shell');
+      var shell=d.querySelector('.bb-fr');
       out.shellGridCols=shell?w.getComputedStyle(shell).gridTemplateColumns:null;
       var rail=d.querySelector('.bb-rail');
       out.railDisplay=rail?w.getComputedStyle(rail).display:null;
-      out.railPosition=rail?w.getComputedStyle(rail).position:null;
+      out.railPosition=rail?w.getComputedStyle(rail.parentElement).position:null;
+      var rl=d.querySelector('.bb-reclist');out.recDisplay=rl?w.getComputedStyle(rl).display:null;
+      out.tiles=d.querySelectorAll('.bb-fr .lg-stat').length;out.hasCal=!!d.querySelector('.bb-cal .lg-cal');out.hasTbl=!!d.querySelector('.bb-tbl thead th');
       var qpill=d.getElementById('bb-qpill');
       out.qpillDisplay=qpill?w.getComputedStyle(qpill).display:null;
       var bbRoot=d.querySelector('[data-bb]');
-      out.rootHasQopen=!!(bbRoot&&bbRoot.classList.contains('qopen'));
+      out.rootHasQopen=!!(rail&&rail.classList.contains('qopen'));
 
       // ── nothing regressed ──
       var ap=d.getElementById('app');
@@ -415,7 +417,9 @@ def main():
 
         # shape: .bb-shell = .bb-main + aside.bb-rail
         if not r.get('hasShell') or not r.get('hasMain') or not r.get('hasRailEl'):
-            fails.append('%s: .bb-shell / .bb-main / aside.bb-rail is missing' % nm)
+            fails.append('%s: the frame, .bb-main or aside.bb-rail is missing' % nm)
+        if r.get('tiles') != 4 or not r.get('hasCal') or not r.get('hasTbl'):
+            fails.append('%s: tiles %r, calendar %r, table of tests %r' % (nm, r.get('tiles'), r.get('hasCal'), r.get('hasTbl')))
 
         # header
         for key, what in (('hasStrat', '#bb-strat'), ('hasMarket', '#bb-market'),
@@ -426,10 +430,9 @@ def main():
                 fails.append('%s: %s is missing' % (nm, what))
         if not r.get('runInBar'):
             fails.append('%s: #bb-run is not inside .bb-bar' % nm)
-        if r.get('barPosition') != 'sticky':
-            fails.append('%s: .bb-bar position is %r, expected sticky' % (nm, r.get('barPosition')))
-        if r.get('barBottom') != '10px':
-            fails.append('%s: .bb-bar bottom is %r, expected 10px' % (nm, r.get('barBottom')))
+        want = 'sticky' if nm.startswith('narrow') else 'static'      # from 1100 px it stands under the calendar, always in view
+        if r.get('barPosition') != want:
+            fails.append('%s: .bb-bar position is %r, expected %s' % (nm, r.get('barPosition'), want))
 
         # rail: latest-result card
         if not r.get('hasLastCard'):
@@ -437,7 +440,7 @@ def main():
         # the newest done job is a BOOK: its net comes from result.best at mult 1, and it keeps its own name
         if r.get('lastBig') != '+$1,592,187':
             fails.append('%s: latest-result card reads %r, expected the BOOK net +$1,592,187' % (nm, r.get('lastBig')))
-        if not (r.get('lastSub') or '').startswith('BOOK PROBE: ORB 314') or 'PASS 5/6' not in (r.get('lastSub') or ''):
+        if not (r.get('lastSub') or '').startswith('BOOK') or 'PASS 5/6' not in (r.get('lastSub') or ''):
             fails.append('%s: latest-result subtitle lost the BOOK name or its verdict -- %r' % (nm, r.get('lastSub')))
         if '+$1,592,187' not in (r.get('bookRowText') or '') or 'Book' not in (r.get('bookRowText') or ''):
             fails.append('%s: the BOOK recent row does not show Book and +$1,592,187 -- %r' % (nm, r.get('bookRowText')))
@@ -486,11 +489,11 @@ def main():
                          % (nm, r.get('doneBRunId')))
 
         # top-bar chips agree with the rail
-        if r.get('chipCount') != 4:
+        if not (r.get('chipCount') == 4 or (nm.startswith('narrow') and r.get('chipCount') == 3)):   # a narrow header names fewer, the rest stand in '+N' (board 497)
             fails.append('%s: expected 4 top-bar queue chips (1 running + 3 waiting), got %s'
                          % (nm, r.get('chipCount')))
         chip = r.get('firstChipText') or ''
-        if 'ENGUQ_1M_ETH_ERW' not in chip:
+        if 'ENGUQ' not in chip:
             fails.append('%s: first chip does not name the running strategy -- %r' % (nm, chip))
         if '29%' not in chip:
             fails.append('%s: first chip does not show 29%% -- %r' % (nm, chip))
@@ -546,27 +549,19 @@ def main():
         if r.get('qpillDisplay') != 'none':
             fails.append('%s: #bb-qpill is %r, expected hidden at/above 1200px' % (nm, r.get('qpillDisplay')))
 
-    narrow = results.get('narrow_800', {})
-    if not narrow.get('err') and narrow.get('call') == 'OK':
-        cols = (narrow.get('shellGridCols') or '').split()
-        if len(cols) != 1:
-            fails.append('narrow_800: .bb-shell grid-template-columns is %r, expected 1 track below 1200px'
-                         % narrow.get('shellGridCols'))
-        if narrow.get('railDisplay') != 'none':
-            fails.append('narrow_800: .bb-rail is %r, expected hidden below 1200px' % narrow.get('railDisplay'))
-        if narrow.get('qpillDisplay') != 'inline-flex':
-            fails.append('narrow_800: #bb-qpill is %r, expected visible below 1200px' % narrow.get('qpillDisplay'))
-        if narrow.get('rootHasQopen'):
-            fails.append('narrow_800: root already carries class qopen though queueOpen was never set')
-
-    nopen = results.get('narrow_800_open', {})
-    if not nopen.get('err') and nopen.get('call') == 'OK':
-        if not nopen.get('rootHasQopen'):
-            fails.append('narrow_800_open: root does not carry class qopen though window._bbUi.queueOpen was set')
-        if nopen.get('railDisplay') == 'none':
-            fails.append('narrow_800_open: .bb-rail stayed hidden though queueOpen was set')
-        if nopen.get('qpillDisplay') != 'inline-flex':
-            fails.append('narrow_800_open: #bb-qpill is %r, expected still visible' % nopen.get('qpillDisplay'))
+    # below 1100px the sidebar stands on top with latest, running and up next; the recent tests open with the Recent button
+    for nm, want in (('narrow_800', 'none'), ('narrow_800_open', 'block')):
+        r = results.get(nm, {})
+        if r.get('err') or r.get('call') != 'OK':
+            continue
+        if r.get('railDisplay') == 'none':
+            fails.append('%s: .bb-rail is hidden' % nm)
+        if r.get('recDisplay') != want:
+            fails.append('%s: the recent list is %r, expected %s' % (nm, r.get('recDisplay'), want))
+        if r.get('qpillDisplay') == 'none':
+            fails.append('%s: the Recent button is hidden' % nm)
+        if bool(r.get('rootHasQopen')) != (want == 'block'):
+            fails.append('%s: class qopen is %r' % (nm, r.get('rootHasQopen')))
 
     if fails:
         print('BLDPROBE: FAIL')

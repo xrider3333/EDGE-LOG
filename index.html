@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.99';
+const VERSION='103.00';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3305,6 +3305,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.00',date:'2027-01-02',notes:['BUILDER has the look of LEDGER: latest result and running tests in a sidebar on the left, four tiles, a calendar of finished tests and a table of all of them. Names show family, run number and market.']},
   {v:'102.98',date:'2027-01-02',notes:['BUILDER Queue: a desktop job shows its full name and what it is doing; without a percentage it says running and the minutes. It is no longer listed in Recent and no longer counted in Queue starts after.']},
   {v:'102.97',date:'2027-01-02',notes:['RUNNING TESTS: the dials in the header now show on LEDGER as soon as a test starts, and stay in sight in a narrow window (the tabs slide under them, more tests as +N). Jobs of the desktop show their own number or name, in BUILDER the full name without Pause / Stop. A click on the status dot shows its whole list again; the bar cut it off.']},
 {v:'102.95',date:'2027-01-02',notes:['LEDGER WEBULL PAPER, SIGNALS on NQ: headline, tiles, calendar and trades count the calculated days before a strategy had its first real order, as the chart does. QQQ is unchanged.']},
@@ -6126,15 +6127,15 @@ ledgerCavFixesLoad();
 //      open, note, after (html under the calendar, inside the open panel)}
 function ledgerCalAmt(v){const t=ledgerShortMoney(v);return '<span class="m" style="--n:'+(t.length+(/M$/.test(t)?.4:0))+'">'+t+'</span>';}   // .m reads --n: the text shrinks until it fits the cell
 function ledgerCalendarHtml(o){
-  o=o||{};const id=o.id||'lg',days=o.days||{},cav=o.caveats||{},cfx=o.cavFixed||{},open=!!(o.open||o.bare);
+  o=o||{};const W=o.words||LEDGER_CAL_MONEY,id=o.id||'lg',days=o.days||{},cav=o.caveats||{},cfx=o.cavFixed||{},open=!!(o.open||o.bare);
   const ms=ledgerCalMonths(days),mo=o.month||ledgerCalPick(days),y=+mo.slice(0,4),m=+mo.slice(5,7);
   const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
   let mv=0,mn=0,mw=0,ml=0;Object.keys(days).forEach(d=>{if(d.slice(0,7)===mo){const c=days[d];mv+=c.v;mn+=c.n;mw+=c.w;ml+=c.l;}});
-  const sum=mn?'<span class="'+ledgerCls(mv)+'">'+ledgerSigned(mv)+'</span><span style="color:var(--text5)"> &middot; '+mn+' trade'+(mn===1?'':'s')
-    +((mw+ml)?' &middot; '+Math.round(mw/(mw+ml)*100)+'% won':'')+(o.calc?LEDGER_CALC_WORD:'')+'</span>':'<span style="color:var(--text5)">'+LEDGER_NO_TRADES+'</span>';
+  const sum=mn?W.sum(mv,mn)
+    +((mw+ml)?' &middot; '+Math.round(mw/(mw+ml)*100)+'% won':'')+(o.calc?LEDGER_CALC_WORD:'')+'</span>':'<span style="color:var(--text5)">'+W.none0+'</span>';
   // r2 step 1 (item 16): the fold header names the month only while CLOSED - open, the panel's own title already says it
   let btn='<button type="button" class="lg-more" data-lgcalfold="'+id+'" aria-expanded="'+open+'" aria-controls="'+id+'-cal">'
-    +'<span>Calendar</span>'+(open?'':'<span style="letter-spacing:.5px;text-transform:none;color:var(--text5)">'+MN[m-1]+' '+y+(mn?' &middot; '+ledgerSigned(mv):'')+'</span>')
+    +'<span>Calendar</span>'+(open?'':'<span style="letter-spacing:.5px;text-transform:none;color:var(--text5)">'+MN[m-1]+' '+y+(mn?' &middot; '+W.sgn(mv):'')+'</span>')
     +'<span class="lg-chev" aria-hidden="true">&#9662;</span></button>';
   if(!open)return btn+'<div class="lg-cal-panel" id="'+id+'-cal" hidden></div>';
   if(o.bare)btn='';   // owner 11-17: REAL draws the calendar always open, with no fold row and no rule above it
@@ -6153,25 +6154,25 @@ function ledgerCalendarHtml(o){
       // owner 12-01 (board 204): a week that crosses the month line shows the other month's days greyed, and they count in WEEK
       if(d==null){const od=new Date(Date.UTC(y,m-1,w+j-first+1)),ods=od.toISOString().slice(0,10),oc=days[ods];
         if(oc){wv+=oc.v;wn+=oc.n;wd++;}
-        const olbl=_lgDateLbl(ods)+': '+(oc?ledgerSigned(oc.v)+', '+oc.n+' trade'+(oc.n===1?'':'s'):'no trades')+' (other month, counts in this week)';
-        cells+='<div class="lg-cal-day oth'+(oc?(Math.abs(oc.v)<0.005?' flat':(oc.v>0?' up':' down')):'')+'" data-lgcaloth="'+ods+'" title="'+olbl.replace(/"/g,'&quot;')+'"><span class="d">'+od.getUTCDate()+'</span>'
-          +(oc?ledgerCalAmt(oc.v)+'<span class="n">'+oc.n+' tr</span>':'')+'</div>';return;}
+        const olbl=_lgDateLbl(ods)+': '+(oc?W.mn(oc.v,oc.n):W.none)+' (other month, counts in this week)';
+        cells+='<div class="lg-cal-day oth'+(oc?(oc.k?' '+oc.k:(Math.abs(oc.v)<0.005?' flat':(oc.v>0?' up':' down'))):'')+'" data-lgcaloth="'+ods+'" title="'+olbl.replace(/"/g,'&quot;')+'"><span class="d">'+od.getUTCDate()+'</span>'
+          +(oc?W.cell(oc.v,oc.n):'')+'</div>';return;}
       const ds=mo+'-'+String(d).padStart(2,'0'),c=days[ds],why=cav[ds];
-      const cls='lg-cal-day'+(c?(Math.abs(c.v)<0.005?' flat':(c.v>0?' up':' down')):'')+(ds===today?' today':'')+(why?(cfx[ds]?' cav fix':' cav'):'');
-      const lbl=_lgDateLbl(ds)+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s')+((c.w+c.l)?', '+c.w+' won':''):'no trades')+(why?' - '+why:'');
-      const inner='<span class="d">'+d+'</span>'+(c?ledgerCalAmt(c.v)+'<span class="n">'+c.n+' tr</span>':'');
+      const cls='lg-cal-day'+(c?(c.k?' '+c.k:(Math.abs(c.v)<0.005?' flat':(c.v>0?' up':' down'))):'')+(ds===today?' today':'')+(o.sel===ds?' sel':'')+(why?(cfx[ds]?' cav fix':' cav'):'');
+      const lbl=_lgDateLbl(ds)+': '+(c?W.mn(c.v,c.n)+((c.w+c.l)?', '+c.w+' won':''):W.none)+(why?' - '+why:'');
+      const inner='<span class="d">'+d+'</span>'+(c?W.cell(c.v,c.n):'');
       if(c){wv+=c.v;wn+=c.n;wd++;cells+='<button type="button" class="'+cls+'" data-lgcalday="'+ds+'" title="'+lbl.replace(/"/g,'&quot;')+'" aria-label="'+lbl.replace(/"/g,'&quot;')+'">'+inner+'</button>';}
       else cells+='<div class="'+cls+'" title="'+lbl.replace(/"/g,'&quot;')+'">'+inner+'</div>';
     });
     // a week with no trades stays empty - no trades is not a flat week
-    cells+=wd?'<div class="lg-cal-day lg-cal-wk '+(Math.abs(wv)<0.005?'flat':(wv>0?'up':'down'))+'" style="background:none;border-color:transparent" title="week: '+ledgerSigned(wv)+', '+wn+' trade'+(wn===1?'':'s')+'"><span class="d">WK</span>'+ledgerCalAmt(wv)+'<span class="n">'+wn+' tr</span></div>'
+    cells+=wd?'<div class="lg-cal-day lg-cal-wk '+(W.wk||(Math.abs(wv)<0.005?'flat':(wv>0?'up':'down')))+'" style="background:none;border-color:transparent" title="week: '+W.mn(wv,wn)+'"><span class="d">WK</span>'+W.cell(wv,wn)+'</div>'
       :'<div class="lg-cal-day lg-cal-wk"></div>';
   }
   const i=ms.indexOf(mo),atFirst=i<=0,atLast=i<0||i>=ms.length-1;
   const nav=(dir,lbl,dis)=>'<button type="button" class="lg-cal-nav" data-lgcal="'+id+'" data-lgcalmo="'+dir+'"'+(dis?' disabled':'')+' aria-label="'+(dir<0?'earlier':'later')+' month">'+lbl+'</button>';
   return btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal" data-lgcal="'+id+'" data-lgcalmonth="'+mo+'">'
     +'<div class="lg-cal-hd">'+ledgerCalSpanHtml(id,'1')+'<span class="lg-cal-mo"><span class="lg-cal-title">'+MN[m-1]+' '+y+'</span>'+nav(-1,'&#9664;',atFirst)+nav(1,'&#9654;',atLast)+'</span><span class="lg-cal-sum">'+sum+'</span></div>'
-    +ledgerCalDotsHtml(days,[mo])
+    +ledgerCalDotsHtml(days,[mo],W)
     +'<div class="lg-cal-grid">'+cells+'</div>'
     // owner 11-18: the hatch explains itself - one line under the grid and, behind a tap, each hatched day of the month with its reason
     // owner 11-21: open (amber) and fixed (blue) are counted apart, each with its own swatch; each row carries its day's swatch
@@ -6184,9 +6185,9 @@ function ledgerCalendarHtml(o){
         +cd.map(k=>'<div class="lg-cal-cavrow'+(cfx[k]?' fix':'')+'" data-lgcalcavday="'+k+'"><i class="lg-cal-cavsw'+(cfx[k]?' fix':'')+'" aria-hidden="true"></i><b>'+_lgDateLbl(k)+'</b> '+cav[k]+'</div>').join('')+'</details>';})()
     // LEDGER redesign step 4: one short line, the full words behind the ?. r2 step 1 (item 15): shorter still, and a board's own note
     // (o.note) goes INTO the ? instead of replacing the line - NT8's three sentences printed on every render.
-    +'<div class="lg-cal-note">Closed-day money &middot; tap a day to jump'
+    +(W.note?'<div class="lg-cal-note">'+W.note+'</div></div>'+(o.after||'')+'</div>':'<div class="lg-cal-note">Closed-day money &middot; tap a day to jump'
       +'<span class="lg-help" data-lgcalhelp title="'+String(o.note||'Each cell is the money from the trades that CLOSED that day, inside the chosen range - an overnight trade counts on the day it closed, not the day it opened. The WEEK column at the right is the whole Sunday-to-Saturday week, including the greyed days of the month before or after. A hatched day carries a data caveat; hover it to read which - amber while the cause is open, blue once it is fixed. Tapping a day with trades jumps the trade list to that day and flashes it.').replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')+'">?</span>'
-      +'</div></div>'+(o.after||'')+'</div>';
+      +'</div></div>'+(o.after||'')+'</div>');
 }
 // ── board 213 (owner 12-01): MULTI-MONTH calendar - 1M / 3M / 6M / 12M / YTD beside the month arrows, on REAL, NT8 and WEBULL ──
 // Each mini month carries its total and its days coloured by money: a green fill is an up day, a red ring a down day, deeper =
@@ -6197,7 +6198,8 @@ const LEDGER_CAL_SPANS=['1','3','6','12','ytd'],LEDGER_CAL_SPAN_LBL={'1':'1M','3
 const LEDGER_CAL_SETMONTH={
   hm:m=>{window._hmCalMonth=m;},
   qb:m=>{window._qqqCalMonth=m;try{localStorage.setItem('el_qb_cal_month',m);}catch(e){}},
-  p2:m=>{window._paperCalMonth=m;try{localStorage.setItem('el_lg_calmo_nt8',m);}catch(e){}}};
+  p2:m=>{window._paperCalMonth=m;try{localStorage.setItem('el_lg_calmo_nt8',m);}catch(e){}},
+  bb:m=>{_bbUiState().calMo=m;}};
 function ledgerCalSpan(id){const S=window._lgCalSpan||(window._lgCalSpan={});
   if(S[id]==null){let v=null;try{v=localStorage.getItem('el_lgcal_span_'+id);}catch(e){}S[id]=LEDGER_CAL_SPANS.indexOf(v)>=0?v:'1';}
   return S[id];}
@@ -6218,14 +6220,14 @@ function ledgerCalSpanHtml(id,span){
   return '<span class="lg-cal-span" role="group" aria-label="months shown">'+LEDGER_CAL_SPANS.map(v=>'<button type="button" data-lgcal="'+id+'" data-lgcalspan="'+v+'" class="'+(v===span?'active':'')
     +'" aria-pressed="'+(v===span)+'" title="'+(v==='ytd'?'January to this month, side by side':(v==='1'?'One month, day by day':'The last '+v+' months, side by side'))+'">'+LEDGER_CAL_SPAN_LBL[v]+'</button>').join('')+'</span>';}
 function ledgerCalMultiHtml(o,id,days,mo,span,head,after){
-  const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],cav=o.caveats||{};
+  const W=o.words||LEDGER_CAL_MONEY,MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],cav=o.caveats||{};
   const months=ledgerCalSpanMonths(mo,span),today=ledgerTodayNY(),esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const mname=s=>MS[+s.slice(5,7)-1]+' '+s.slice(0,4);
   let tv=0,tn=0,tw=0,tl=0,max=0;
   Object.keys(days).forEach(d=>{if(months.indexOf(d.slice(0,7))<0)return;const c=days[d];tv+=c.v;tn+=c.n;tw+=c.w;tl+=c.l;max=Math.max(max,Math.abs(c.v));});
   const title=span==='ytd'?(mo.slice(0,4)+' YTD'):(MS[+months[0].slice(5,7)-1]+(months[0].slice(0,4)!==mo.slice(0,4)?' '+months[0].slice(0,4):'')+' &ndash; '+mname(mo));
-  const sum=tn?'<span class="'+ledgerCls(tv)+'">'+ledgerSigned(tv)+'</span><span style="color:var(--text5)"> &middot; '+tn+' trade'+(tn===1?'':'s')
-    +((tw+tl)?' &middot; '+Math.round(tw/(tw+tl)*100)+'% won':'')+(o.calc?LEDGER_CALC_WORD:'')+'</span>':'<span style="color:var(--text5)">'+LEDGER_NO_TRADES+'</span>';
+  const sum=tn?W.sum(tv,tn)
+    +((tw+tl)?' &middot; '+Math.round(tw/(tw+tl)*100)+'% won':'')+(o.calc?LEDGER_CALC_WORD:'')+'</span>':'<span style="color:var(--text5)">'+W.none0+'</span>';
   if(span==='12'||span==='ytd')return ledgerCalYearHtml(o,id,days,months,max,title,sum,head,after);
   const minis=months.map(ym=>{
     const y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nd=new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -6235,80 +6237,81 @@ function ledgerCalMultiHtml(o,id,days,mo,span,head,after){
       const ds=ym+'-'+String(d).padStart(2,'0'),c=days[ds];let cls='lg-calm-d',st='';
       if(c){v+=c.v;n+=c.n;w+=c.w;l+=c.l;
         const a=Math.round(24+56*Math.min(1,max>0?Math.abs(c.v)/max:0));
-        if(Math.abs(c.v)<0.005)cls+=' flat';
+        if(c.k){cls+=' '+c.k;if(c.k!=='flat')st=ledgerCalKFill(c);}
+        else if(Math.abs(c.v)<0.005)cls+=' flat';
         else if(c.v>0){cls+=' up';st='background:color-mix(in srgb,var(--green) '+a+'%,transparent)';}
         else{cls+=' down';st='box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--red) '+Math.min(95,a+16)+'%,transparent);background:color-mix(in srgb,var(--red) '+Math.round(a*0.4)+'%,transparent)';}}
       if(ds===today)cls+=' today';if(cav[ds])cls+=' cav';
-      const tip=_lgDateLbl(ds)+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s'):'no trades')+(cav[ds]?' - '+String(cav[ds]).replace(/<[^>]*>/g,''):'');
+      const tip=_lgDateLbl(ds)+': '+(c?W.mn(c.v,c.n):W.none)+(cav[ds]?' - '+String(cav[ds]).replace(/<[^>]*>/g,''):'');
       // board 219: the day P&L sits inside the square when it has room (the container rule), and the full day money reads out on
       //   the mini month second line on hover - on a phone the first tap on a day shows it, a second tap opens the month
-      cells+='<i class="'+cls+'"'+(st?' style="'+st+'"':'')+(c?' data-lgcalmd="'+ds+'" data-lgcalmv="'+esc(ledgerSigned(c.v))+'" data-lgcalmc="'+ledgerCls(c.v)+'" data-lgcalmn="'+c.n+'"':'')
-        +' title="'+esc(tip)+'">'+(c?'<b>'+ledgerCalTinyMoney(c.v)+'</b>':'')+'</i>';
+      cells+='<i class="'+cls+'"'+(st?' style="'+st+'"':'')+(c?' data-lgcalmd="'+ds+'" data-lgcalmv="'+esc(W.sgn(c.v))+'" data-lgcalmc="'+W.cls(c.v)+'" data-lgcalmn="'+(W.note?'':c.n)+'"':'')
+        +' title="'+esc(tip)+'">'+(c?'<b>'+W.tiny(c.v)+'</b>':'')+'</i>';
     }
-    const lbl=mname(ym)+': '+(n?ledgerSigned(v)+', '+n+' trade'+(n===1?'':'s'):'no trades')+' - tap to open this month';
+    const lbl=mname(ym)+': '+(n?W.mn(v,n):W.none)+' - tap to open this month';
     return '<button type="button" class="lg-calm'+(n?'':' none')+'" data-lgcal="'+id+'" data-lgcalmini="'+ym+'" title="'+esc(lbl)+'" aria-label="'+esc(lbl)+'">'
-      +'<span class="lg-calm-hd"><span class="lg-calm-name">'+mname(ym)+'</span>'+(n?'<span class="lg-calm-v '+ledgerCls(v)+'">'+ledgerShortMoney(v)+'</span>':'')+'</span>'
-      +'<span class="lg-calm-sub">'+(n?n+' tr'+((w+l)?' &middot; '+Math.round(w/(w+l)*100)+'% won':''):'no trades')+'</span>'
+      +'<span class="lg-calm-hd"><span class="lg-calm-name">'+mname(ym)+'</span>'+(n?'<span class="lg-calm-v '+W.cls(v)+'">'+W.short(v)+'</span>':'')+'</span>'
+      +'<span class="lg-calm-sub">'+(n?n+W.tr+((w+l)?' &middot; '+Math.round(w/(w+l)*100)+'% won':''):W.none)+'</span>'
       +'<span class="lg-calm-grid">'+cells+'</span></button>';
   }).join('');
-  return head(title,sum)+ledgerCalDotsHtml(days,months)+'<div class="lg-calm-wrap">'+minis+'</div>'
-    +'<div class="lg-cal-note">Closed-day money &middot; the number in a day is its P&amp;L in dollars &middot; dots = every traded day in the span &middot; point at a day (tap on a phone) for the detail &middot; tap a month to open it</div></div>'+after;
+  return head(title,sum)+ledgerCalDotsHtml(days,months,W)+'<div class="lg-calm-wrap">'+minis+'</div>'
+    +'<div class="lg-cal-note">'+(W.note?'Point at a day for its tests &middot; click a month to open it':'Closed-day money &middot; the number in a day is its P&amp;L in dollars &middot; dots = every traded day in the span &middot; point at a day (tap on a phone) for the detail &middot; tap a month to open it')+'</div></div>'+after;
 }
 // board 219 (owner 12-02, picked 1 + 2): the YEAR view of 12M / YTD. Heatmap by default; a laptop can switch to the planner
 //   (kept per calendar, el_lgcal_yv_<id>). Both draw the day colour of the mini months' scale (green fill up, red fill + ring down,
 //   deeper = bigger). A phone always gets the heatmap in six-month bands - both widths are in the page, CSS shows the right one.
 function ledgerCalYv(id){let v=null;try{v=localStorage.getItem('el_lgcal_yv_'+id);}catch(e){}return v==='yp'?'yp':'hm';}
 function ledgerCalYearHtml(o,id,days,months,max,title,sum,head,after){
-  const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],cav=o.caveats||{};
+  const W=o.words||LEDGER_CAL_MONEY,MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],cav=o.caveats||{};
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),today=ledgerTodayNY(),yv=ledgerCalYv(id);
   const addD=(s,k)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+k);return d.toISOString().slice(0,10);};
   const wd=s=>(new Date(s+'T12:00:00Z').getUTCDay()+6)%7,nd=ym=>new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate();
   const mTot=m=>{let v=0,n=0;Object.keys(days).forEach(d=>{if(d.slice(0,7)===m){v+=days[d].v;n+=days[d].n;}});return {v:v,n:n};};
-  const fill=c=>{if(Math.abs(c.v)<0.005)return 'background:color-mix(in srgb,var(--text) 24%,transparent)';
+  const fill=c=>{if(c.k)return ledgerCalKFill(c,75);if(Math.abs(c.v)<0.005)return 'background:color-mix(in srgb,var(--text) 24%,transparent)';
     const a=Math.round(26+64*Math.sqrt(Math.min(1,max>0?Math.abs(c.v)/max:0)));
     return c.v>0?'background:color-mix(in srgb,var(--green) '+a+'%,transparent)'
       :'background:color-mix(in srgb,var(--red) '+Math.round(a*0.75)+'%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) '+Math.min(95,a+15)+'%,transparent)';};
   // a traded day: its colour, the hover / tap readout, and a tap (a second tap on a phone) opens its month
-  const dayAt=(ds,c,cls,tag,inner)=>{const tip=_lgDateLbl(ds)+' '+DW[wd(ds)]+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s'):'no trades')+(cav[ds]?' - '+String(cav[ds]).replace(/<[^>]*>/g,''):'');
+  const dayAt=(ds,c,cls,tag,inner)=>{const tip=_lgDateLbl(ds)+' '+DW[wd(ds)]+': '+(c?W.mn(c.v,c.n):W.none)+(cav[ds]?' - '+String(cav[ds]).replace(/<[^>]*>/g,''):'');
     if(!c)return '<'+tag+(cls?' class="'+cls+'"':'')+' title="'+esc(tip)+'"></'+tag+'>';
-    return '<'+tag+(cls?' class="'+cls+'"':'')+' style="'+fill(c)+'" data-lgcal="'+id+'" data-lgcalmini="'+ds.slice(0,7)+'" data-lgcalmd="'+ds+'" data-lgcalmv="'+esc(ledgerSigned(c.v))
-      +'" data-lgcalmc="'+ledgerCls(c.v)+'" data-lgcalmn="'+c.n+'" title="'+esc(tip+' - tap to open the month')+'">'+(inner||'')+'</'+tag+'>';};
+    return '<'+tag+(cls?' class="'+cls+'"':'')+' style="'+fill(c)+'" data-lgcal="'+id+'" data-lgcalmini="'+ds.slice(0,7)+'" data-lgcalmd="'+ds+'" data-lgcalmv="'+esc(W.sgn(c.v))
+      +'" data-lgcalmc="'+W.cls(c.v)+'" data-lgcalmn="'+(W.note?'':c.n)+'" title="'+esc(tip+' - tap to open the month')+'">'+(inner||'')+'</'+tag+'>';};
   const mBtn=(m,cls,inner,sp)=>'<span class="'+cls+'" data-lgcal="'+id+'" data-lgcalmini="'+m+'" title="'+esc(MS[+m.slice(5,7)-1]+' '+m.slice(0,4)+' - tap to open this month')+'"'+(sp?' style="'+sp+'"':'')+'>'+inner+'</span>';
   // (1) heatmap: weeks across, Mon..Fri down (Sat / Sun only when the span has a weekend trade), month names on top, the month
   //     total under each month, each weekday's total at the right. band = months a band holds (a phone stacks two bands).
   const wkend=Object.keys(days).some(d=>months.indexOf(d.slice(0,7))>=0&&wd(d)>=5),R=wkend?7:5;
   const heat=band=>{let out='';
     for(let b=0;b<months.length;b+=band){const ms=months.slice(b,b+band),first=ms[0]+'-01',last=ms[ms.length-1]+'-'+String(nd(ms[ms.length-1])).padStart(2,'0');
-      let s=addD(first,-wd(first));const weeks=[];while(s<=last){weeks.push(s);s=addD(s,7);}const W=weeks.length;
-      let g='<div class="yv-hm" style="grid-template-columns:24px repeat('+W+',minmax(0,20px)) 52px;margin-top:'+(b?'14px':'4px')+'"><span></span>';
+      let s=addD(first,-wd(first));const weeks=[];while(s<=last){weeks.push(s);s=addD(s,7);}const NW=weeks.length;
+      let g='<div class="yv-hm" style="grid-template-columns:24px repeat('+NW+',minmax(0,20px)) 52px;margin-top:'+(b?'14px':'4px')+'"><span></span>';
       const mStart={};ms.forEach(m=>{const f=m+'-01';let k=weeks.findIndex(w=>addD(w,6)>=f&&w<=f);if(wd(f)>=5&&R===5)k++;mStart[m]=k;});
-      for(let k=0;k<W;k++){const m=ms.find(mm=>mStart[mm]===k);g+=m?'<span class="yv-ml">'+MS[+m.slice(5,7)-1]+'</span>':'<span></span>';}
+      for(let k=0;k<NW;k++){const m=ms.find(mm=>mStart[mm]===k);g+=m?'<span class="yv-ml">'+MS[+m.slice(5,7)-1]+'</span>':'<span></span>';}
       g+='<span class="yv-dl" style="text-align:right">weekday</span>';
       const wkT=[0,0,0,0,0,0,0],wkN=[0,0,0,0,0,0,0];
       for(let r=0;r<R;r++){g+='<span class="yv-dl">'+(r%2===0?DW[r]:'')+'</span>';
-        for(let k=0;k<W;k++){const ds=addD(weeks[k],r),c=days[ds];
+        for(let k=0;k<NW;k++){const ds=addD(weeks[k],r),c=days[ds];
           if(ms.indexOf(ds.slice(0,7))<0){g+='<i class="x"></i>';continue;}
           if(ds>today){g+='<i class="f"></i>';continue;}
           if(c){wkT[r]+=c.v;wkN[r]+=c.n;}
           g+=dayAt(ds,c,'','i');}
-        g+='<span class="yv-wt '+(wkN[r]?ledgerCls(wkT[r]):'')+'" title="'+esc(DW[r]+' in these months: '+(wkN[r]?ledgerSigned(wkT[r])+', ':'')+wkN[r]+' trade'+(wkN[r]===1?'':'s'))+'">'+(wkN[r]?ledgerShortMoney(wkT[r]):'')+'</span>';}
+        g+='<span class="yv-wt '+(wkN[r]?W.cls(wkT[r]):'')+'" title="'+esc(DW[r]+' in these months: '+(wkN[r]?W.sgn(wkT[r])+', ':'')+wkN[r]+' trade'+(wkN[r]===1?'':'s'))+'">'+(wkN[r]?W.short(wkT[r]):'')+'</span>';}
       g+='<span></span>';let k=0;
-      while(k<W){const m=ms.find(mm=>mStart[mm]===k);if(!m){g+='<span></span>';k++;continue;}
-        const nx=ms[ms.indexOf(m)+1],sp=Math.max(1,(nx!=null?mStart[nx]:W)-k),mv=mTot(m);
-        g+=mBtn(m,'yv-mt '+(mv.n?ledgerCls(mv.v):''),mv.n?'<b class="l">'+ledgerShortMoney(mv.v)+'</b><b class="s">'+ledgerCalTinyMoney(mv.v)+'</b>':'&middot;','grid-column:span '+sp+(mv.n?'':';color:var(--text5)'));k+=sp;}
+      while(k<NW){const m=ms.find(mm=>mStart[mm]===k);if(!m){g+='<span></span>';k++;continue;}
+        const nx=ms[ms.indexOf(m)+1],sp=Math.max(1,(nx!=null?mStart[nx]:NW)-k),mv=mTot(m);
+        g+=mBtn(m,'yv-mt '+(mv.n?W.cls(mv.v):''),mv.n?'<b class="l">'+W.short(mv.v)+'</b><b class="s">'+W.tiny(mv.v)+'</b>':'&middot;','grid-column:span '+sp+(mv.n?'':';color:var(--text5)'));k+=sp;}
       out+=g+'<span></span></div>';}
-    return out+'<div class="yv-foot"><span class="lg-cal-note">Closed-day money &middot; one square a trading day &middot; point at a day (tap on a phone) for its money &middot; tap again to open its month</span>'
-      +'<span class="yv-leg" aria-hidden="true">loss'+[90,60,32].map(a=>'<i style="background:color-mix(in srgb,var(--red) '+Math.round(a*0.75)+'%,transparent)"></i>').join('')
-      +'<i style="background:color-mix(in srgb,var(--text) 6%,transparent)"></i>'+[32,60,90].map(a=>'<i style="background:color-mix(in srgb,var(--green) '+a+'%,transparent)"></i>').join('')+'gain</span></div>';};
+    return out+'<div class="yv-foot"><span class="lg-cal-note">'+(W.note?'One square a day &middot; click to open its month':'Closed-day money &middot; one square a trading day &middot; point at a day (tap on a phone) for its money &middot; tap again to open its month')+'</span>'
+      +(W.leg?W.leg+'</div>':'<span class="yv-leg" aria-hidden="true">loss'+[90,60,32].map(a=>'<i style="background:color-mix(in srgb,var(--red) '+Math.round(a*0.75)+'%,transparent)"></i>').join('')
+      +'<i style="background:color-mix(in srgb,var(--text) 6%,transparent)"></i>'+[32,60,90].map(a=>'<i style="background:color-mix(in srgb,var(--green) '+a+'%,transparent)"></i>').join('')+'gain</span></div>');};
   // (2) planner: a row a month, a column a day of the month (1..31), the day P&L inside, the month total at the right
   const plan=()=>{let g='<div class="yv-yp" style="grid-template-columns:30px repeat(31,minmax(0,1fr)) 58px"><span></span>';
     for(let d=1;d<=31;d++)g+='<span class="dn">'+d+'</span>';g+='<span class="dn r">month</span>';
     months.forEach(m=>{const n=nd(m),mv=mTot(m);g+=mBtn(m,'mn',MS[+m.slice(5,7)-1]);
       for(let d=1;d<=31;d++){if(d>n){g+='<i class="c x"></i>';continue;}const ds=m+'-'+String(d).padStart(2,'0'),c=days[ds];
         if(ds>today){g+='<i class="c f"></i>';continue;}
-        g+=dayAt(ds,c,'c'+(wd(ds)>=5?' we':''),'i',c?ledgerCalTinyMoney(c.v):'');}
-      g+=mBtn(m,'mt '+(mv.n?ledgerCls(mv.v):''),mv.n?ledgerShortMoney(mv.v):'&middot;',mv.n?'':'color:var(--text5)');});
-    return g+'</div><div class="lg-cal-note" style="margin-top:10px">Closed-day money &middot; a row a month, a column a day &middot; the number is the day P&amp;L in dollars &middot; pale columns are weekends &middot; tap a month to open it</div>';};
+        g+=dayAt(ds,c,'c'+(wd(ds)>=5?' we':''),'i',c?W.tiny(c.v):'');}
+      g+=mBtn(m,'mt '+(mv.n?W.cls(mv.v):''),mv.n?W.short(mv.v):'&middot;',mv.n?'':'color:var(--text5)');});
+    return g+'</div><div class="lg-cal-note" style="margin-top:10px">'+(W.note?'A row a month, a column a day &middot; click a month to open it':'Closed-day money &middot; a row a month, a column a day &middot; the number is the day P&amp;L in dollars &middot; pale columns are weekends &middot; tap a month to open it')+'</div>';};
   const sw='<span class="lg-cal-span lg-cal-yvsw" role="group" aria-label="year view">'+[['hm','Heatmap','One square a day: weeks across, weekdays down'],['yp','Planner','A row a month, a column a day, the day P&L inside']]
     .map(b=>'<button type="button" data-lgcal="'+id+'" data-lgcalyv="'+b[0]+'" class="'+(b[0]===yv?'active':'')+'" aria-pressed="'+(b[0]===yv)+'" title="'+esc(b[2])+'">'+b[1]+'</button>').join('')+'</span>';
   return head(title,'<span>'+sum+'</span><span class="lg-cal-yv-out" aria-live="polite"></span>',sw)
@@ -6322,9 +6325,9 @@ if(!window._lgCalSpanWired){window._lgCalSpanWired=1;
     const yr=!box.classList.contains('lg-calm');return {box:box,yr:yr,sub:box.querySelector(yr?'.lg-cal-yv-out':'.lg-calm-sub')};};
   const _md=function(t){const B=_mdBox(t);if(!B||!B.sub)return;const mini=B.box,sub=B.sub,ds=t.getAttribute('data-lgcalmd');
     if(sub.getAttribute('data-orig')==null)sub.setAttribute('data-orig',sub.innerHTML);
-    const n=+t.getAttribute('data-lgcalmn')||0;
+    const n=t.getAttribute('data-lgcalmn');
     sub.innerHTML='<span class="'+t.getAttribute('data-lgcalmc')+'">'+t.getAttribute('data-lgcalmv')+'</span> &middot; '+_lgDateLbl(ds)
-      +(B.yr?' '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(ds+'T12:00:00Z').getUTCDay()]:'')+' &middot; '+n+' tr';
+      +(B.yr?' '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(ds+'T12:00:00Z').getUTCDay()]:'')+(n?' &middot; '+n+' tr':'');
     mini.querySelectorAll('[data-lgcalmd].sel').forEach(function(x){x.classList.remove('sel');});t.classList.add('sel');
     mini.setAttribute('data-lgcalmshown',ds);};
   const _mdOff=function(el){const B=_mdBox(el);if(!B||!B.sub||B.sub.getAttribute('data-orig')==null)return;const mini=B.box,sub=B.sub;
@@ -6365,14 +6368,21 @@ function ledgerCalTinyMoney(v){const a=Math.abs(+v||0),s=v>0?'+':(v<0?'-':'');if
   if(a<1000)return s+Math.round(a);if(a<9950)return s+(a/1000).toFixed(1).replace(/\.0$/,'')+'k';return s+Math.round(a/1000)+'k';}
 // board 219 (owner 12-01, "more time in the pill"): one dot per traded day of the span, oldest first - green up, red down, deeper =
 //   bigger, grey flat - with a small gap where a month starts, so a quarter or a year reads at a glance above the calendar
-function ledgerCalDotsHtml(days,months){
+// the words, amounts and colours a calendar prints. The ledgers print money and trades; BUILDER (board 498) prints tests and colours a day by its
+//   best verdict: it hands o.words, and a day carries c.k ('up' | 'weak' | 'down' | 'flat') = its colour, whatever its number is
+const LEDGER_CAL_MONEY={mn:(v,n)=>ledgerSigned(v)+', '+n+' trade'+(n===1?'':'s'),
+  sum:(v,n)=>'<span class="'+ledgerCls(v)+'">'+ledgerSigned(v)+'</span><span style="color:var(--text5)"> &middot; '+n+' trade'+(n===1?'':'s'),
+  cell:(v,n)=>ledgerCalAmt(v)+'<span class="n">'+n+' tr</span>',none:'no trades',none0:LEDGER_NO_TRADES,tr:' tr',tiny:v=>ledgerCalTinyMoney(v),short:v=>ledgerShortMoney(v),cls:v=>ledgerCls(v),sgn:v=>ledgerSigned(v)};
+const LEDGER_CAL_KCOL={up:'--green',weak:'--yellow',down:'--red',flat:'--text5'};
+function ledgerCalKFill(c,a){return 'background:color-mix(in srgb,var('+LEDGER_CAL_KCOL[c.k]+') '+(c.k==='flat'?34:(a||62))+'%,transparent)'+(c.k==='down'?';box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 80%,transparent)':'');}
+function ledgerCalDotsHtml(days,months,W){W=W||LEDGER_CAL_MONEY;
   const ds=Object.keys(days||{}).filter(d=>months.indexOf(d.slice(0,7))>=0&&days[d]&&days[d].n).sort();if(!ds.length)return '';
   let max=0;ds.forEach(d=>{max=Math.max(max,Math.abs(days[d].v));});
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');let out='',pm=ds[0].slice(0,7);
   ds.forEach(d=>{const c=days[d],a=Math.round(35+65*Math.min(1,max>0?Math.abs(c.v)/max:0));
     if(d.slice(0,7)!==pm){out+='<i class="mo" aria-hidden="true"></i>';pm=d.slice(0,7);}
-    const bg=Math.abs(c.v)<0.005?'':' style="background:color-mix(in srgb,var(--'+(c.v>0?'green':'red')+') '+a+'%,transparent)"';
-    out+='<i'+bg+' title="'+esc(_lgDateLbl(d)+': '+ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s'))+'"></i>';});
+    const bg=c.k?' style="'+ledgerCalKFill(c,85).split(';')[0]+'"':Math.abs(c.v)<0.005?'':' style="background:color-mix(in srgb,var(--'+(c.v>0?'green':'red')+') '+a+'%,transparent)"';
+    out+='<i'+bg+' title="'+esc(_lgDateLbl(d)+': '+W.mn(c.v,c.n))+'"></i>';});
   return '<div class="lg-cal-dots" role="img" aria-label="'+ds.length+' traded days in this span, one dot each">'+out+'</div>';}
 // month arithmetic for the arrows: 'YYYY-MM' moved by n months, clamped to the months that have trades
 function ledgerCalStep(days,mo,n){const ms=ledgerCalMonths(days);if(!ms.length)return mo;let i=ms.indexOf(mo);if(i<0)i=ms.length-1;return ms[Math.max(0,Math.min(ms.length-1,i+n))];}
@@ -11375,47 +11385,193 @@ function _runStageTxt(j){try{const r=j&&j.run_stage;if(!r||!r.stage)return '';
   const a=ms(r.stage_at),b=ms(r.run_at),now=Date.now();
   const nm={stage_a:'search',stage_b:'walk-forward',selection:'selection',lockbox:'lockbox',whole_run:'whole run',surrogate:'surrogate',gate:'ML gate',pills:'reports'}[r.stage]||String(r.stage).replace(/_/g,' ');
   return 'stage '+nm+(r.stage_n?(' · '+r.stage_n+' of '+(r.stage_m||8)):'')
+    +((+r.of>0&&r.done!=null)?(' · '+(+r.done).toLocaleString()+' / '+(+r.of).toLocaleString()+' trials'):'')
     +(a?(' · '+dur(Math.max(0,Math.round((now-a)/60000)))+' in stage'):'')
     +(b?(' · '+dur(Math.max(0,Math.round((now-b)/60000)))+' total'):'');}catch(e){return '';}}
-function _bbRail(X){
-  const E=_bbEsc,BQ=_liveJobs(),nm=b=>_bbJobName(X,b);
-  const last=BQ.recent.filter(b=>b.status==='done'&&(b.run_id||b.runId))[0];
-  let h='';
-  if(last){const F=_bbJobFig(last),rid=last.run_id||last.runId;
-    h+='<div class="bb-card bb-last" data-bbrun="'+E(rid)+'" role="button" tabindex="0" title="Open run #'+runShown(rid)+' in RESULTS">'
-      +'<div class="bb-capl">Latest result</div><div class="bb-big '+(F.net>0?'bb-gain':(F.net<0?'bb-loss':''))+'">'+E(_bbMoney(X,F.net||0))+'</div>'
-      +'<div class="bb-lastsub">'+E([_bbIsBook(last)?_bbJobName(X,last):_bbStratName(X,last.strategy),_bbJobType(last),F.det,F.pf].filter(Boolean).join(' · '))+'</div>'
-      +'<div class="bb-link">Open run #'+runShown(rid)+' ›</div></div>';}
-  const nr=BQ.running.length,nw=BQ.waiting.length;
+// ── BUILDER in LEDGER's look (board 498): the finished tests behind the tiles, the calendar and the table ──
+//   Every run of the run list (the index of all runs + the newest ones the page holds). Its day = the time it was saved, which is when it finished.
+// the whole-run figures of a record the page holds in full; tools/runs_index_build.py whole() puts the same ones into the index (r.tot)
+function _bbTot(r){
+  const V=r.validate,M=+r.multiplier||1,o={},bc=(r.book&&r.book.whole)||null,bk=(r.book&&r.book.mtm&&r.book.mtm.whole)||bc,eq=(V&&Array.isArray(V.equity)?V.equity:[]).map(x=>+x*M).filter(isFinite),n=x=>(x!=null&&isFinite(+x))?+x:null;
+  if(bk){o.net=n(bk.total_pnl);o.dd=n(bk.max_drawdown);o.ddp=n(bk.dd_pct_peak);o.roc=n(bk.roc30);if(o.ddp==null&&bc)o.ddp=n(bc.dd_pct_peak);o.pf=n(bc?bc.profit_factor:r.best_pf);o.tr=n(bc?bc.num_trades:r.best_trades);}
+  else if(eq.length>2){o.net=eq[eq.length-1];
+    let pk=0,w=0;eq.forEach(x=>{if(x>pk)pk=x;if(pk-x>w)w=pk-x;});
+    o.dd=V.total_dd!=null?Math.abs(+V.total_dd)*M:w;const c=ddNewMin(eq,o.dd),f=V.dd_pct&&V.dd_pct.full&&n(V.dd_pct.full.dd_pct_peak);
+    o.ddp=(f!=null&&(c==null||f>=c-0.05))?f:c;o.tr=n(V.total_trades);
+    const aw=+V.total_avg_win,al=+V.total_avg_loss,wr=+V.total_win_rate;if(aw>0&&al>0&&wr>0&&wr<100)o.pf=aw*wr/(al*(100-wr));}
+  else if(!V&&!r.verd){o.net=n(r.best_pnl_usd);o.dd=Math.abs(+r.best_dd_usd||0)||null;o.pf=n(r.best_pf);o.tr=n(r.best_trades);}
+  if(o.roc==null&&o.net!=null&&o.dd)o.roc=ledgerRoc30(o.net,o.dd,ledgerSpanDays(r.date_from,r.date_to));
+  if(+r.elapsed_s>0)o.m=+r.elapsed_s/60;
+  if(V&&V.n_pass!=null){o.np=V.n_pass;o.ng=V.n_gates||5;}
+  if(V&&V.lockbox&&V.lockbox.pass!=null)o.lb=!!V.lockbox.pass;
+  return o;}
+const BB_TYPES=[['AV1','Auto-Validate 1'],['AV2','Auto-Validate 2'],['Walk-forward','Walk-forward'],['Gate bake-off','Gate bake-off'],['Optimize','Optimize'],['Grid','Grid'],['AI','AI'],['Book','Book'],['Single','Single']];
+function _bbRunType(r){const s=String(r.scope||'');if(r.book||/Book/.test(s))return 'Book';if(/Gate-Validate/i.test(s))return 'Gate bake-off';const k=window._avKind(r);if(k)return k;
+  return /EVOLVE|\bAI\b/.test(s)?'AI':(/Walk-?Forward/i.test(s)?'Walk-forward':(/Optimize/i.test(s)?'Optimize':(/^(Short|Medium|Long|Custom)|sweep/i.test(s)?'Grid':'Single')));}
+function _bbFam(r){return window.famShow?window.famShow(window.ledgerFamWord(window.runStrat(r))):window.ledgerFamWord(window.runStrat(r));}
+// one row per test, newest first
+function _bbTests(){
+  const H=runHistory||[],X=window._runsIdx||[],C=window._bbTestsC;
+  if(C&&C.h===H&&C.x===X&&C.n===H.length&&Date.now()-C.t<60000)return C.v;
+  const m=new Map(),tot={};X.forEach(r=>{if(r&&r.id!=null){m.set(String(r.id),r);if(r.tot)tot[r.id]=r.tot;}});H.forEach(r=>{if(r&&r.id!=null)m.set(String(r.id),r);});
+  const v=[];m.forEach(r=>{const ts=String(r.timestamp||'');if(r.archived||!/^\d{4}-\d\d-\d\d/.test(ts))return;
+    const fam=r.book?'BOOK':_bbFam(r),vd=String((r.validate&&r.validate.verdict)||r.verd||'').toUpperCase(),mk=window.runMktTf(r);
+    v.push({id:String(r.id),ts:ts,day:ts.slice(0,10),r:r,fam:fam,name:fam+' #'+runShown(r),mkt:mk,type:_bbRunType(r),vd:/^(PASS|WEAK|FAIL)$/.test(vd)?vd:'',T:tot[r.id]||_bbTot(r)});});
+  v.sort((a,b)=>a.ts<b.ts?1:(a.ts>b.ts?-1:(+b.id-+a.id)));
+  window._bbTestsC={h:H,x:X,n:H.length,t:Date.now(),v:v};return v;}
+function _bbTestOf(id){const k=String(id||'');return k?(_bbTests().find(t=>t.id===k)||null):null;}
+// why a verdict is what it is, for the hover: the gates, then the last stretch kept back
+function _bbWhy(vd,T){if(!vd)return 'This kind of test has no verdict';if(!T||T.np==null)return vd;
+  const g=T.np+' of '+T.ng+' checks passed';
+  if(T.lb===false)return vd+': '+g+(T.np>=T.ng?', but':', and')+' it lost money on the lockbox, the last stretch it had never seen'+(vd==='FAIL'?'. That alone makes it FAIL':'');
+  return vd+': '+g+(T.lb?', and it made money on the lockbox':'');}
+function _bbDays(list){const D={},R={FAIL:1,WEAK:2,PASS:3},K=['flat','down','weak','up'];
+  (list||_bbTests()).forEach(t=>{const c=D[t.day]||(D[t.day]={v:0,n:0,w:0,l:0,q:0,k:'flat'});c.v++;c.n++;c.q=Math.max(c.q,R[t.vd]||0);c.k=K[c.q];});return D;}
+const _bbN=(n)=>n+' test'+(n===1?'':'s');
+const BB_CAL_WORDS={mn:(v,n)=>_bbN(n),sum:(v,n)=>'<span style="color:var(--text3)">'+_bbN(n),cell:(v,n)=>'<span class="m" style="--n:4">'+n+'</span>',none:'no tests',none0:'No tests',
+  tiny:v=>String(v),short:v=>String(v),cls:()=>'',sgn:v=>_bbN(v),wk:'wkn',note:'Colour = the best verdict of the day &middot; click a day to list its tests',
+  leg:'<span class="yv-leg" aria-hidden="true">'+[['up','PASS'],['weak','WEAK'],['down','FAIL'],['flat','other']].map(a=>'<i style="background:color-mix(in srgb,var('+LEDGER_CAL_KCOL[a[0]]+') '+(a[0]==='flat'?34:70)+'%,transparent)"></i>'+a[1]).join(' ')+'</span>'};
+BB_CAL_WORDS.tr=' tests';
+function _bbCalHtml(){const U=_bbUiState(),D=_bbDays();
+  return ledgerCalendarHtml({id:'bb',bare:1,days:D,month:ledgerCalPick(D,U.calMo),words:BB_CAL_WORDS,sel:U.day||''});}
+function _bbMin(m){return m==null?'&ndash;':(m<1?'<1':(m<100?String(Math.round(m)):Math.round(m).toLocaleString()));}
+function _bbTiles(){
+  const A=_bbTests(),mo=ledgerTodayNY().slice(0,7),pm=ledgerCalAddMonths(mo,-1),MN=m=>new Date(m+'-15T12:00:00Z').toLocaleString('en-US',{month:'long',timeZone:'UTC'});
+  const cnt=m=>{const o={n:0,PASS:0,WEAK:0,FAIL:0};A.forEach(t=>{if(t.day.slice(0,7)===m){o.n++;if(t.vd)o[t.vd]++;}});return o;},a=cnt(mo),b=cnt(pm);
+  const BQ=_liveJobs(),nr=BQ.running.length,nw=BQ.waiting.length,ms=A.filter(t=>t.T.m>0).slice(0,30).map(t=>t.T.m).sort((x,y)=>x-y),med=ms.length?ms[Math.floor(ms.length/2)]:null;
+  const tile=(l,v,s,tip)=>'<div class="lg-stat"'+(tip?' title="'+tip+'"':'')+'><div class="lg-stat-lbl">'+l+'</div><div class="lg-stat-val">'+v+'</div><div class="lg-stat-sub">'+(s||'&nbsp;')+'</div></div>';
+  const c=(n,k)=>'<span class="'+(n?k:'bb-flat')+'">'+n+'</span>',dash='&ndash;',L=A.length;
+  return '<div class="lg-stats">'+tile('Tests in '+MN(mo),L?a.n:dash,L?(MN(pm)+' '+b.n):'')
+    +tile('Pass / weak / fail',L?(c(a.PASS,'bb-gain')+' / '+c(a.WEAK,'bb-warnc')+' / '+c(a.FAIL,'bb-loss')):dash,L?(MN(pm)+' '+b.PASS+' / '+b.WEAK+' / '+b.FAIL):'','This month. A test without a verdict (a backtest, a search) is not counted here')
+    +tile('Running / up next','<span class="'+(nr?'bb-gain':'')+'">'+nr+'</span> / '+nw,(nr||nw)?(nr?'in the sidebar':'waiting to start'):'idle')
+    +tile('Median time',med==null?dash:(_bbMin(med)+' min'),ms.length?('last '+ms.length+' tests'):'','The middle one of the last '+ms.length+' tests that saved their time')+'</div>';}
+// ── the sidebar: latest result, running, up next, recent ──
+function _bbPc(b){const t=String((b&&(b.claimHostTag||b.host||b.claimHost))||'').toLowerCase();return /desktop/.test(t)?'Desktop':(/razer/.test(t)?'Razer':(_jobIsNote(b)&&/^desktop pc/i.test(String(b.note||''))?'Desktop':''));}
+// the run of a finished job: the one it names; a job that saved no number: the run of the same file with the same money
+function _bbJobRid(b){if(!b||_jobIsNote(b))return '';const id=b.run_id||b.runId;if(id)return String(id);if(String(b.status||'')!=='done')return '';
+  const n=_bbJobFig(b).net,f=String(b.strategy||'');if(!n||!f)return '';
+  const H=_bbTests().filter(t=>String(t.r.strategy||'')===f&&Math.round(+t.r.best_pnl_usd||0)===n&&(!b.instrument||!t.r.instrument||t.r.instrument===b.instrument));
+  return H.length===1?H[0].id:'';}
+// the name of a job: the run's own (NOISE #505 AV1 NQ 5m), and before it has a number family, kind and market
+function _bbNm(X,b){if(_jobIsNote(b))return _jobNoteName(b);
+  const t=_bbTestOf(_bbJobRid(b));if(t)return (t.name+' '+(t.type==='Book'?'':t.mkt)).trim();
+  if(_bbIsBook(b))return _bbJobRid(b)?('BOOK #'+runShown(_bbJobRid(b))):_bbJobName(X,b);
+  const av=b.type==='validate'?(+b.lockbox_months>=36?'AV2':'AV1'):'',rid=_bbJobRid(b);
+  return [_bbFam(b),rid?('#'+runShown(rid)):'',(rid&&/AV\d$/.test(runShown(rid)))?'':av,window.runMktTf(b)].filter(Boolean).join(' ');}
+function _bbNmTip(X,b){return _jobIsNote(b)?_jobNoteName(b):(_bbIsBook(b)?_bbJobName(X,b):String(b.strategy||''));}
+function _bbSubRow(t){return [t.vd,t.type==='AV1'||t.type==='AV2'?'':t.type,t.T.pf!=null?('PF '+_pfTxt(t.T.pf)):''].filter(Boolean).join(' · ');}
+function _bbSide(X){
+  const E=_bbEsc,U=_bbUiState(),BQ=_liveJobs(),nm=b=>_bbNm(X,b),nr=BQ.running.length,nw=BQ.waiting.length,A=_bbTests(),S={};
+  const lj=BQ.recent.filter(b=>b.status==='done'&&_bbJobRid(b))[0],lt=lj?_bbTestOf(_bbJobRid(lj)):A[0],rid=lj?_bbJobRid(lj):(lt&&lt.id);
+  S.last='';
+  if(rid){const F=lj?_bbJobFig(lj):null,net=(lt&&lt.T.net!=null)?Math.round(lt.T.net):(F?F.net:null),T=lt?lt.T:{};
+    S.last='<div class="bb-last" data-bbrun="'+E(rid)+'" role="button" tabindex="0" title="Open run #'+runShown(rid)+' in RESULTS">'
+      +'<div class="bb-capl">Latest result</div><div class="bb-big '+(net>0?'bb-gain':(net<0?'bb-loss':''))+'">'+(net==null?'&ndash;':E(_bbMoney(X,net)))+'</div>'
+      +'<div class="bb-lastsub"><b title="'+E(lj?_bbNmTip(X,lj):window.runStrat(lt.r))+'">'+E(lj?nm(lj):(lt.name+' '+lt.mkt))+'</b></div>'
+      +'<div class="bb-lastsub">'+(lt&&lt.vd?'<span class="bb-vd '+lt.vd+'" title="'+E(_bbWhy(lt.vd,T))+'">'+lt.vd+'</span> ':'')+E([T.roc!=null?('ROC '+T.roc.toFixed(1)+'%/yr'):'',T.ddp!=null?('DD '+T.ddp.toFixed(1)+'%'):'',T.pf!=null?('PF '+_pfTxt(T.pf)):''].filter(Boolean).join(' · ')||(F?[F.det,F.pf].filter(Boolean).join(' · '):''))+'</div></div>';}
   const qwarn=(nw&&!BQ.running.some(b=>!_jobIsNote(b)));
-  h+='<div class="bb-card bb-q"><div class="bb-qhd"><b>Queue</b><span data-bbcount="1"'+(qwarn?' class="warn" title="Work is waiting and nothing is running. If it does not start within a few minutes, the runner is not picking work up."':'')+'>'+((nr||nw)?(nr+' running · '+nw+' up next'):'idle')+'</span></div>';
-  if(nr){h+='<div class="bb-qs">Running</div>'+BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=Math.max(0,Math.min(100,b.progress||0)),st=_bbAgo(_bbMs(b.startedAt));
-    return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b'+(_jobIsNote(b)?' style="white-space:normal"':'')+' title="'+E(nm(b))+'">'+E(nm(b))+'</b><small'+(_jobIsNote(b)?' style="white-space:normal"':'')+'>'+E((_jobIsNote(b)?(String(b.note||'').trim()||'Research'):_bbJobType(b))+' · '+(st?('started '+st):'no start time'))+'</small></div><span class="bb-jv">'+(pz?'Paused':(_jobNoPct(b)?('running'+(_jobMins(b)==null?'':(' '+_jobMins(b)+' min'))):(pct+'%')))+'</span></div>'
-      +(_runStageTxt(b)?('<div class="bb-stage" style="font-size:10px;color:var(--text4);margin:1px 0 2px">'+E(_runStageTxt(b))+'</div>'):'')
-      +(_jobNoPct(b)?'':'<div class="bb-prog'+(pz?' pz':'')+'"><i style="width:'+pct+'%"></i></div>')
-      +(_jobIsNote(b)?'</div>':'<div class="bb-ctls">'+(pz?'<button type="button" class="bb-ctl" data-bbctl="run" data-id="'+E(b.id)+'">Resume</button>':'<button type="button" class="bb-ctl" data-bbctl="pause" data-id="'+E(b.id)+'">Pause</button>')
-      +'<button type="button" class="bb-ctl stop" data-bbctl="stop" data-id="'+E(b.id)+'">Stop</button></div></div>');}).join('');}
-  if(nw){h+='<div class="bb-qs">Up next</div>'+BQ.waiting.map((b,i)=>{const ts=_btTs(b);
-    return '<div class="bb-job" data-bbjob="'+E(b.id)+'" data-bbwaitrow="'+E(b.id)+'"><span class="bb-pos">'+(i+1)+'</span><div class="bb-jl"><b title="'+E(nm(b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b))+' · '+(ts?E('queued '+_bbAgo(ts)):'<span class="bb-warnc" data-bbnots="1" title="This job carries no queued-at time, which is what a job written straight into the queue by a script looks like. It is listed last because its real place in line cannot be read from the web.">no timestamp</span>')+(b.waitNote?' · <span class="bb-warnc" data-bbwaitnote="1">'+E(b.waitNote)+'</span>':'')+'</small></div>'
-      +(_jobIsNote(b)?'':'<button type="button" class="bb-x" data-bbctl="stop" data-id="'+E(b.id)+'" aria-label="Remove '+E(nm(b))+' from the queue" title="Remove from the queue">×</button>')+'</div>';}).join('');}
-  if(!nr&&!nw)h+='<div class="bb-empty">Nothing is running or waiting.</div>';
-  if(BQ.recent.length){h+='<div class="bb-qs">Recent</div>'+BQ.recent.map(b=>{const F=_bbJobFig(b),rid=b.run_id||b.runId||'',s=String(b.status||'').toLowerCase();
-    const cr=(b.result&&b.result.cache_reuse)||null,reuse=(F.done&&cr&&cr.total>0&&cr.hits>0)?('♻ '+cr.hits+'/'+cr.total+(cr.note?'~':'')):'';
-    const sub=[_bbJobType(b),s==='done'?'':s,F.det,F.pf,reuse,(b.repeat_of_run?('repeat of #'+runShown(b.repeat_of_run)):'')].filter(Boolean).join(' · ');
-    return '<div class="bb-job'+(rid?' click':'')+'" data-bbrecentrow="'+E(b.id)+'"'+(rid?(' data-bbrun="'+E(rid)+'" role="button" tabindex="0" title="Open run #'+runShown(rid)+' in RESULTS"'):'')+'><div class="bb-jl"><b title="'+E(_bbJobName(X,b))+'">'+E(_bbJobName(X,b))+'</b><small>'+E(sub)+'</small></div>'
-      +'<span class="bb-jv '+(F.done?(F.net>0?'bb-gain':(F.net<0?'bb-loss':'')):'bb-flat')+'">'+(F.done?E(_bbMoney(X,F.net)):'—')+'</span></div>';}).join('');}
-  return h+'</div>';
-}
+  S.run='<div class="bb-qhd"><b>Running</b><span data-bbcount="1"'+(qwarn?' class="warn" title="Work is waiting and nothing is running. If it does not start within a few minutes, the runner is not picking work up."':'')+'>'+((nr||nw)?(nr+' running · '+nw+' up next'):'idle')+'</span></div>'
+    +(nr?BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=Math.max(0,Math.min(100,Math.round(10*(+b.progress||0))/10)),np=_jobNoPct(b),mn=_jobMins(b),note=_jobIsNote(b),sg=_runStageTxt(b);
+      return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b></div><span class="bb-jv">'+(pz?'Paused':(np?'running':(pct+'%')))+'</span></div>'
+        +'<div class="bb-prog'+(pz?' pz':'')+(np?' np':'')+'"><i style="width:'+(np?100:pct)+'%"></i></div>'
+        +'<small class="bb-js">'+E([note?(String(b.note||'').trim()||'Research'):_bbJobType(b),mn==null?'no start time':(mn+' min'),_bbPc(b)].filter(Boolean).join(' · '))+'</small>'
+        +(sg?'<small class="bb-js">'+E(sg)+'</small>':'')
+        +(note?'':'<div class="bb-ctls">'+(pz?'<button type="button" class="bb-ctl" data-bbctl="run" data-id="'+E(b.id)+'">Resume</button>':'<button type="button" class="bb-ctl" data-bbctl="pause" data-id="'+E(b.id)+'">Pause</button>')
+          +'<button type="button" class="bb-ctl stop" data-bbctl="stop" data-id="'+E(b.id)+'">Stop</button></div>')+'</div>';}).join(''):'<div class="bb-empty">Nothing is running.</div>');
+  S.next=nw?('<div class="bb-qs">Up next</div>'+BQ.waiting.map((b,i)=>{const ts=_btTs(b);
+    return '<div class="bb-job" data-bbjob="'+E(b.id)+'" data-bbwaitrow="'+E(b.id)+'"><span class="bb-pos">'+(i+1)+'</span><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b))+' · '+(ts?E('queued '+_bbAgo(ts)):'<span class="bb-warnc" data-bbnots="1" title="This job carries no queued-at time, which is what a job written straight into the queue by a script looks like. It is listed last because its real place in line cannot be read from the web.">no timestamp</span>')+(b.waitNote?' · <span class="bb-warnc" data-bbwaitnote="1">'+E(b.waitNote)+'</span>':'')+'</small></div>'
+      +(_jobIsNote(b)?'':'<button type="button" class="bb-x" data-bbctl="stop" data-id="'+E(b.id)+'" aria-label="Remove '+E(nm(b))+' from the queue" title="Remove from the queue">×</button>')+'</div>';}).join('')):'';
+  const q=String(U.rq||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const row=(id,rid,name,tip,sub,val,cls,why)=>'<div class="bb-job'+(rid?' click':'')+'" data-bbrecentrow="'+E(id)+'"'+(rid?(' data-bbrun="'+E(rid)+'" role="button" tabindex="0"'):'')+'><div class="bb-jl"><b class="w" title="'+E(tip)+'">'+E(name)+'</b><small class="w"'+(why?' title="'+E(why)+'"':'')+'>'+E(sub)+'</small></div><span class="bb-jv '+cls+'">'+val+'</span></div>';
+  const money=v=>v==null?'&ndash;':E(_bbMoney(X,Math.round(v))),mc=v=>v>0?'bb-gain':(v<0?'bb-loss':'bb-flat');
+  const tRow=t=>row(t.id,t.id,(t.name+' '+(t.type==='Book'?'':t.mkt)).trim(),window.runStrat(t.r),_bbSubRow(t),money(t.T.net),mc(t.T.net),t.vd?_bbWhy(t.vd,t.T):'');
+  let L;
+  if(q.length){const hit=A.filter(t=>{const w=(t.name+' '+t.mkt+' '+t.type+' '+t.vd+' '+window.runStrat(t.r)).toLowerCase();return q.every(x=>w.indexOf(x)>=0);});
+    L=hit.length?hit.slice(0,30).map(tRow).join(''):'<div class="bb-empty">No test matches.</div>';}
+  else L=BQ.recent.map(b=>{const F=_bbJobFig(b),rid=_bbJobRid(b),s=String(b.status||'').toLowerCase(),t=_bbTestOf(rid);
+    const cr=(b.result&&b.result.cache_reuse)||null,reuse=(F.done&&cr&&cr.total>0&&cr.hits>0)?('♻\u00a0'+cr.hits+'/'+cr.total+(cr.note?'~':'')):'';
+    const sub=[t?_bbSubRow(t):[_bbJobType(b),s==='done'?'':s,F.det,F.pf].filter(Boolean).join(' · '),reuse,(b.repeat_of_run?('repeat of #'+runShown(b.repeat_of_run)):'')].filter(Boolean).join(' · ');
+    const net=(t&&t.T.net!=null)?t.T.net:(F.done?F.net:null);
+    return row(b.id,rid,nm(b),_bbNmTip(X,b),sub,money(net),mc(net),(t&&t.vd)?_bbWhy(t.vd,t.T):'');}).join('')||A.slice(0,12).map(tRow).join('');
+  S.recent=L;
+  return S;}
+function _bbRail(X){const S=_bbSide(X),U=_bbUiState();
+  return '<aside class="bb-rail'+(U.queueOpen?' qopen':'')+'" aria-label="Queue"><div data-bbsec="last">'+S.last+'</div><div class="bb-runs bb-q" data-bbsec="run">'+S.run+'</div>'
+    +'<div class="bb-scroll bb-q"><div data-bbsec="next">'+S.next+'</div><div class="bb-qs bb-rhd"><button type="button" id="bb-qpill" class="bb-qpill" data-bbq="1" aria-expanded="'+(U.queueOpen?'true':'false')+'">Recent</button><span>Recent</span>'
+    +'<input id="bb-in-rq" class="bb-rq" type="search" data-bbrq="1" placeholder="Search" aria-label="Search the finished tests" autocomplete="off" value="'+_bbEsc(U.rq||'')+'"/></div><div class="bb-reclist" data-bbsec="recent">'+S.recent+'</div></div></aside>';}
+// ── the table of finished tests ──
+function _bbTblHtml(){
+  const U=_bbUiState(),E=_bbEsc,A=_bbTests(),fams=[...new Set(A.map(t=>t.fam))].sort(),types=BB_TYPES.filter(k=>A.some(t=>t.type===k[0]));
+  const sel=(k,all,L)=>'<select class="bb-sel" id="bb-f-'+k+'" data-bbf="'+k+'" aria-label="'+all+'"><option value="">'+all+'</option>'+L.map(x=>'<option value="'+E(x[0])+'"'+(U['f_'+k]===x[0]?' selected':'')+'>'+E(x[1])+'</option>').join('')+'</select>';
+  return '<div class="bb-tbar"><b>Finished tests</b><span class="bb-tcount" data-bbtcount="1"></span><span class="bb-sp"></span>'
+    +'<input id="bb-in-tq" class="bb-rq" type="search" data-bbtq="1" placeholder="Search" aria-label="Search the table" autocomplete="off" value="'+E(U.tq||'')+'"/>'
+    +sel('vd','All verdicts',[['PASS','PASS'],['WEAK','WEAK'],['FAIL','FAIL'],['-','No verdict']])+sel('fam','All families',fams.map(f=>[f,f]))+sel('type','All types',types)+'</div>'
+    +'<div class="lg-tl-wrap"><table class="lg-tl-table bb-tbl"><thead data-bbthead="1"></thead><tbody data-bbtbody="1"></tbody></table></div><div data-bbtmore="1"></div>';}
+const BB_COLS=[['date','Date','',t=>t.ts],['run','Run','',t=>t.name],['mkt','Market','m',t=>t.mkt],['type','Type','m',t=>t.type],['vd','Verdict','',t=>({PASS:3,WEAK:2,FAIL:1})[t.vd]||null],
+  ['roc','ROC %/yr','r',t=>t.T.roc],['ddp','DD %','r',t=>t.T.ddp],['pf','PF','r m',t=>t.T.pf],['tr','Trades','r m',t=>t.T.tr],['min','Minutes','r m',t=>t.T.m]];
+function _bbTblRows(){
+  const U=_bbUiState(),q=String(U.tq||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let L=_bbTests().filter(t=>(!U.day||t.day===U.day)&&(!U.f_vd||(U.f_vd==='-'?!t.vd:t.vd===U.f_vd))&&(!U.f_fam||t.fam===U.f_fam)&&(!U.f_type||t.type===U.f_type)
+    &&(!q.length||(w=>q.every(x=>w.indexOf(x)>=0))((t.name+' '+t.mkt+' '+t.type+' '+t.vd+' '+window.runStrat(t.r)).toLowerCase())));
+  const k=String(U.sort||''),c=BB_COLS.find(x=>x[0]===k.replace(/^-/,''));
+  if(c){const up=k[0]==='-'?1:-1,g=c[3];L=L.slice().sort((a,b)=>{const x=g(a),y=g(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:(x>y?1:0))*up;});}
+  return L;}
+// the rows, the calendar and the count change in place; a search box that is being typed in stays
+function _bbTblSwap(root,keepCal){
+  const U=_bbUiState(),E=_bbEsc,g=s=>root.querySelector(s),body=g('[data-bbtbody]');if(!body)return;
+  const A=_bbTests(),L=_bbTblRows(),n=U.tN||60,D=(v,f)=>v==null||!isFinite(v)?'<span class="bb-flat">&ndash;</span>':f(v),MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  g('[data-bbthead]').innerHTML='<tr>'+BB_COLS.map(c=>{const on=String(U.sort||'').replace(/^-/,'')===c[0];return '<th class="'+c[2]+(on?' on':'')+'" data-bbsort="'+c[0]+'" aria-sort="'+(on?(U.sort[0]==='-'?'ascending':'descending'):'none')+'"'+(c[0]==='roc'?' title="Return a year at a $30,000 largest drawdown"':(c[0]==='ddp'?' title="Largest fall from a high, on a $100,000 start"':''))+'>'+c[1]+(on?(U.sort[0]==='-'?' ↑':' ↓'):'')+'</th>';}).join('')+'</tr>';
+  body.innerHTML=L.slice(0,n).map(t=>{const T=t.T,d=t.ts;
+    return '<tr data-bbrun="'+E(t.id)+'" tabindex="0"><td title="'+E(d)+'">'+(+d.slice(8,10))+' '+MS[+d.slice(5,7)-1]+' <span class="y">'+d.slice(0,4)+'</span></td><td class="nm" title="'+E(t.type==='Book'?window.bookTitle(t.r):window.runStrat(t.r))+'">'+E(t.name)+'</td><td class="m">'+E(t.type==='Book'?'several':t.mkt)+'</td><td class="m">'+E(t.type)+'</td>'
+      +'<td>'+(t.vd?'<span class="bb-vd '+t.vd+'" title="'+E(_bbWhy(t.vd,T))+'">'+t.vd+'</span>':'<span class="bb-flat">&ndash;</span>')+'</td>'
+      +'<td class="r '+(T.roc>0?'bb-gain':(T.roc<0?'bb-loss':''))+'">'+D(T.roc,v=>v.toFixed(1))+'</td><td class="r">'+D(T.ddp,v=>v.toFixed(1))+'</td><td class="r m">'+D(T.pf,v=>_pfTxt(v))+'</td><td class="r m">'+D(T.tr,v=>Math.round(v).toLocaleString())+'</td><td class="r m">'+_bbMin(T.m)+'</td></tr>';}).join('')
+    ||'<tr><td colspan="10" class="bb-empty">'+(A.length?'No test matches.':'The run list is loading.')+'</td></tr>';
+  g('[data-bbtcount]').innerHTML=(L.length===A.length?A.length:(L.length+' of '+A.length))+(U.day?' <button type="button" class="bb-daychip" data-bbdayoff="1" title="Show all days">'+_lgDateLbl(U.day)+' ×</button>':'');
+  g('[data-bbtmore]').innerHTML=L.length>n?'<button type="button" class="bb-morerows" data-bbmorerows="1">Show more ('+(L.length-n)+' left)</button>':'';
+  if(!keepCal){const c=g('[data-bbsec="cal"]');if(c)c.innerHTML=_bbCalHtml();}}
+// new html into an old box: same shape = only the texts and attributes that changed are touched (a bar glides, a button under the pointer stays); else the box is filled anew
+function _bbMorph(el,html){if(el._bbH===html)return;el._bbH=html;const t=document.createElement(el.tagName);t.innerHTML=html;
+  const same=(a,b)=>{if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName||a.childNodes.length!==b.childNodes.length)return false;for(let i=0;i<a.childNodes.length;i++)if(!same(a.childNodes[i],b.childNodes[i]))return false;return true;};
+  const go=(a,b)=>{if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return;}
+    if(a!==el){[...b.attributes].forEach(x=>{if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);});[...a.attributes].forEach(x=>{if(!b.hasAttribute(x.name))a.removeAttribute(x.name);});}
+    for(let i=0;i<a.childNodes.length;i++)go(a.childNodes[i],b.childNodes[i]);};
+  if(same(el,t))go(el,t);else el.innerHTML=html;}
+// a progress beat or a job that began or ended: sidebar and tiles in place. false = BUILDER is not on the page, the caller draws it
+function _bbSwap(){
+  const root=document.querySelector('#app [data-bb]'),X=window._bbX;if(!root||!X)return false;
+  try{const S=_bbSide(X);S.tiles=_bbTiles();Object.keys(S).forEach(k=>{const el=root.querySelector('[data-bbsec="'+k+'"]');if(el)_bbMorph(el,S[k]);});
+    const r=root.querySelector('.bb-rail'),o=!!_bbUiState().queueOpen;if(r){r.classList.toggle('qopen',o);const p=root.querySelector('#bb-qpill');if(p)p.setAttribute('aria-expanded',o?'true':'false');}
+    return true;}catch(e){return false;}}
+function _bbFrameCss(){return ''
+  +'.bb-fr .lg-hbar{display:none!important}'
+  +'.bb-fr .bb-main{min-width:0;container:bbm/inline-size}.bb-fr .bb-calcol{min-width:0;align-self:start}'
+  +'@media(min-width:1100px){.bb-fr .bb-bar{position:static;box-shadow:none;margin-top:16px}.bb-fr .bb-calcol:not(:has(.lg-cal-yv)){position:sticky;top:96px}}'
+  +'.bb-fr .lg-cal-day.weak{background:color-mix(in srgb,var(--yellow) 15%,transparent);border-color:color-mix(in srgb,var(--yellow) 42%,transparent)}.bb-fr .lg-cal-day.weak .m{color:var(--yellow)}'
+  +'.bb-fr .lg-cal-day .m{font-size:15px;font-weight:500}.bb-fr .lg-cal-day.sel{outline:2px solid var(--text);outline-offset:-1px}.bb-fr .lg-cal-day.lg-cal-wk .m{color:var(--text4)}'
+  +'.bb-fr .lg-frame-side-in{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:14px;box-sizing:border-box}'
+  +'.bb-rail{display:flex;flex-direction:column;min-height:0;font-size:12px}.bb-rail .bb-q{padding:0}.bb-runs{border-top:1px solid var(--border2);margin-top:12px;padding-top:12px!important}'
+  +'.bb-rail .bb-last{padding:0}.bb-rail .bb-big{font-size:30px}.bb-rail .bb-lastsub{font-size:11.5px}.bb-rail .bb-lastsub b{color:var(--text);font-weight:600}'
+  +'.bb-rail .bb-qhd b{font-size:13px;font-weight:600}.bb-rail .bb-qhd span{font-size:11px}.bb-rail .bb-job{padding:8px 0}.bb-rail .bb-jl b{font-size:12px;font-weight:600}.bb-rail .bb-jl b.w,.bb-rail .bb-jl small.w{white-space:normal;overflow:visible;overflow-wrap:anywhere}'
+  +'.bb-rail .bb-jl small,.bb-js{font-size:11px}.bb-js{display:block;margin-top:5px;color:var(--text4);overflow-wrap:anywhere}.bb-rail .bb-jv{font-size:12px;font-weight:600}.bb-rail .bb-prog{margin-top:7px}.bb-rail .bb-prog i{transition:width .6s ease}.bb-prog.np i{opacity:.28}'
+  +'.bb-rail .bb-ctls{margin-top:7px}.bb-rail .bb-ctl{height:26px;padding:0 11px;font-size:11px}.bb-rail .bb-x{width:26px;height:26px;font-size:14px}.bb-rail .bb-job.click{border-radius:8px;transition:background .15s}.bb-rail .bb-job.click:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}'
+  +'.bb-rail .bb-qs{font-size:11px;margin-top:10px}.bb-rhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.bb-rq{width:130px;height:26px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font-size:11px;min-width:0}'
+  +'.bb-qpill{display:none;height:26px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--text2);font-size:11px;cursor:pointer}'
+  +'.bb-vd{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:600;border:1px solid;cursor:help}.bb-vd.PASS{color:var(--green)}.bb-vd.WEAK{color:var(--yellow)}.bb-vd.FAIL{color:var(--red)}'
+  +'.bb-tl{margin-top:18px}.bb-tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 2px 8px;font-size:12px}.bb-tbar b{font-size:13px;font-weight:600}.bb-tcount{color:var(--text4)}.bb-sp{flex:1}'
+  +'.bb-sel{height:26px;padding:0 8px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);color:var(--text2);font:inherit;font-size:11px;max-width:150px;cursor:pointer}'
+  +'.bb-daychip,.bb-morerows{height:24px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--text2);font-size:11px;cursor:pointer}.bb-morerows{display:block;margin:10px auto 0}'
+  +'.bb-tbl th{cursor:pointer!important}.bb-tbl th.on{color:var(--text)}.bb-tbl .r{text-align:right;font-variant-numeric:tabular-nums}.bb-tbl .y{color:var(--text5)}.bb-tbl .nm{font-weight:600}'
+  +'.bb-tbl tbody tr[data-bbrun]{cursor:pointer}.bb-tbl tbody tr[data-bbrun] td{transition:background .15s}.bb-tbl tbody tr[data-bbrun]:hover td{background:color-mix(in srgb,var(--text) 6%,transparent)}'
+  +'@media(min-width:1100px){.bb-fr>.lg-frame-side>.lg-frame-side-in{overflow:hidden!important;display:flex}.bb-rail{flex:1;min-width:0}.bb-runs{flex:none;max-height:44vh;overflow-y:auto}.bb-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:6px}}'
+  +'@media(max-width:1099px){.bb-fr{display:flex;flex-direction:column;gap:14px}.bb-fr>.lg-frame-side{order:-2}.bb-fr>.lg-frame-kpis{order:-1}.bb-fr .lg-stats{margin:0}.bb-fr>.lg-frame-top{display:flex;flex-direction:column;gap:14px}.bb-calcol{display:contents}.bb-bar{order:1;margin:0;padding:11px 14px}.bb-bar .bb-note{display:none}.bb-bar .bb-cta{height:44px;margin-top:9px}.bb-cal{order:2}'
+    +'.bb-rhd>span{display:none}.bb-qpill{display:inline-block}.bb-rail:not(.qopen) .bb-reclist,.bb-rail:not(.qopen) .bb-rq{display:none}}'
+  +'@media(max-width:740px){.bb-bar .bb-sum{display:none}.bb-bar .bb-est{margin-top:0}.bb-tbl .m{display:none}.bb-tbl td,.bb-tbl th{padding-left:5px;padding-right:5px}.bb-tbl .y{display:none}.bb-fr .lg-stats{grid-template-columns:1fr 1fr}.bb-fr .lg-stat{padding:12px 14px}.bb-sp{flex-basis:100%;height:0}.bb-sel{max-width:31%}}';}
 
 // ── styles: every colour is a theme variable, so all ten themes carry it; Manrope is loaded for this tab only ──
 function _bbCss(){return '<style>'
   +'.bb{font-family:Manrope,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;letter-spacing:0}'
   +'.bb button,.bb input{font-family:inherit;letter-spacing:0}'
-  +'.bb-shell{display:grid;grid-template-columns:minmax(0,720px) 340px;gap:28px;justify-content:center;align-items:start;padding:2px 0 28px}'
-  +'.bb-main{min-width:0}'
-  +'.bb-rail{position:sticky;top:106px;max-height:calc(100vh - 120px);overflow-y:auto;display:flex;flex-direction:column;gap:12px}'
-  +'.bb-qpill{display:none;align-items:center;gap:8px;height:36px;padding:0 14px;margin:0 0 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}'
-  +'@media(max-width:1199px){.bb-shell{grid-template-columns:minmax(0,760px)}.bb-rail{position:static;max-height:none;display:none;order:-1}.bb.qopen .bb-rail{display:flex}.bb-qpill{display:inline-flex}}'
+  +_bbFrameCss()
   +'.bb-dot{width:8px;height:8px;border-radius:50%;background:var(--text4);flex:none}'
   +'.bb-dot.live{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}'
   +'.bb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 20px;flex-wrap:wrap;margin-top:4px}'
@@ -11524,7 +11680,7 @@ function _bbCss(){return '<style>'
   +'.bb-c:disabled{opacity:.45;cursor:not-allowed}'
   +'.bb-hint{display:block;max-width:540px;font-size:12px;color:var(--text4)}'
   +'.bb-qhd span.warn{color:var(--yellow);cursor:help}.bb-jl small{font-variant-emoji:text}'
-  +'@media(max-width:560px){.bb-title{font-size:25px}.bb-mkt{justify-items:start}.bb-cu{grid-template-columns:minmax(0,1fr) repeat(3,62px)}.bb-rv{max-width:50%}}'
+  +'@container bbm (max-width:540px){.bb-ticks .z{display:none}.bb-title{font-size:25px}.bb-mkt{justify-items:start}.bb-cu{grid-template-columns:minmax(0,1fr) repeat(3,62px)}.bb-rv{max-width:50%}}'
   +'</style>';}
 
 // ── the screen ──────────────────────────────────────────────────────────────────────────────
@@ -11532,9 +11688,7 @@ function _bbHtml(X){
   const U=_bbUiState(),E=_bbEsc,st=_bbModel(X),w=_bbWin(st),M=_bbModes(),mm=M[st.mode]||M.single,info=X.stratInfo(st.strat);
   U.defer=false;
   const chevD='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>';
-  const BQ=_liveJobs(),nr=BQ.running.length,nw=BQ.waiting.length;
-  let h=_bbCss()+'<div class="bb'+(U.queueOpen?' qopen':'')+'" data-bb="1"><div class="bb-shell"><div class="bb-main">';
-  h+='<button type="button" id="bb-qpill" class="bb-qpill" data-bbq="1" aria-expanded="'+(U.queueOpen?'true':'false')+'"><span class="bb-dot'+(nr?' live':'')+'"></span>'+((nr||nw)?(nr+' running · '+nw+' up next'):'Queue is idle')+chevD+'</button>';
+  let h=_bbCss()+'<div class="bb'+'" data-bb="1">',F=h;window._bbX=X;h='<div class="bb-main">';
   // header: strategy (opens the picker) and the market chip (opens instrument / timeframe / session / source)
   const srcNote=st.mSel?_bbSrcName(st.mSel.source):(st.matches.length?('Auto · '+st.matches.length+' source'+(st.matches.length===1?'':'s')):'No data for this market yet');
   h+='<div class="bb-head"><div><div class="bb-over">Strategy'+(info.num!=null?' #'+E(info.num):'')+(st.pinned?' <span class="bb-tag pin">pinned</span>':'')+'</div>'
@@ -11558,7 +11712,7 @@ function _bbHtml(X){
     const winLbl=vs?(_bbVname(st.vscope)+' · '+(_bbVmap()[st.vscope][0]>=40?'all data':(_bbVmap()[st.vscope][0]+' yr'))):((w.chip==='Custom'?'Custom':w.chip)+' · '+w.years.toFixed(1)+' yr');
     const y0=+w.s0.slice(0,4),y1=+w.e0.slice(0,4),span=Math.max(1,y1-y0),step=span>12?4:(span>6?2:1);
     let ticks='<span class="l" style="left:0">'+E(_bbMonY(w.s0))+'</span>',gl='';
-    for(let y=Math.ceil((y0+1)/step)*step;y<y1;y+=step){const p=w.pct(y+'-01-01');if(p>14&&p<86){ticks+='<span style="left:'+p.toFixed(2)+'%">'+y+'</span>';gl+='<i class="bb-gl" style="left:'+p.toFixed(2)+'%"></i>';}}
+    for(let y=Math.ceil((y0+1)/step)*step;y<y1;y+=step){const p=w.pct(y+'-01-01');if(p>14&&p<86){ticks+='<span'+(p>72||p<28?' class="z"':'')+' style="left:'+p.toFixed(2)+'%">'+y+'</span>';gl+='<i class="bb-gl" style="left:'+p.toFixed(2)+'%"></i>';}}
     ticks+='<span class="r" style="left:100%">'+E(_bbMonY(w.e0))+'</span>';
     h+='<div class="bb-winhd"><span>Data window</span><b data-bbwinval="1">'+E(winLbl)+'</b></div>'
       +'<div class="bb-track" aria-hidden="true">'+gl+'<i class="bb-fill" style="left:'+w.left.toFixed(2)+'%;width:'+w.fillW.toFixed(2)+'%"></i>'+(w.lockW?('<i class="bb-lock" style="left:'+w.lockL.toFixed(2)+'%;width:'+w.lockW.toFixed(2)+'%"></i>'):'')+'</div>'
@@ -11585,14 +11739,14 @@ function _bbHtml(X){
   if(w&&w.early)warns.push('The holdout starts before the window, so the search has no data to read.');
   if(!st.mSpan)warns.push('No data for this market yet. The run would stop at the data step.');
   const msg=(U.msg&&Date.now()-U.msg.ts<8000)?U.msg:null;
-  h+='<div class="bb-card bb-bar"><p class="bb-sum" data-bblive="sum">'+_bbSummary(st,w,X)+'</p>'
+  let bar='<div class="bb-card bb-bar"><p class="bb-sum" data-bblive="sum">'+_bbSummary(st,w,X)+'</p>'
     +'<div class="bb-est" data-bblive="est">'+est.map(e=>'<span>'+E(e[0])+' <b>'+E(e[1])+'</b></span>').join('')+'</div>'
     +'<div data-bblive="warn">'+(block?('<div class="bb-warn" data-bbblock="1">'+E(block)+'</div>'):'')+warns.map(x=>'<div class="bb-warn">'+E(x)+'</div>').join('')+'</div>'
     +'<button type="button" id="bb-run" class="bb-cta"'+(block?' disabled':'')+'>'+E(mm.cta)+'</button>'
     +'<div class="bb-note">Runs on your PC. The report lands in RESULTS.</div>'
     +(msg?('<div class="bb-msg '+(msg.t==='ok'?'ok':'err')+'" role="status">'+E(msg.s)+'</div>'):'')+'</div>';
-  h+='</div><aside class="bb-rail" aria-label="Queue">'+_bbRail(X)+'</aside></div></div>';
-  return h;
+  h+='</div><div class="bb-calcol"><div class="bb-cal" data-bbsec="cal">'+_bbCalHtml()+'</div>'+bar+'</div>';
+  return F+ledgerFrameHtml({id:'bb',sideW:264,cls:'lg-paper lg-lside lg-uni bb-fr',kpis:'<div data-bbsec="tiles">'+_bbTiles()+'</div>',top:h,side:_bbRail(X),rest:'<section class="lg-tl bb-tl" aria-label="Finished tests">'+_bbTblHtml()+'</section>'})+'</div>';
 }
 
 // ── a data refresh must not rebuild the ticket under a field being typed in or a press in progress ──
@@ -11647,10 +11801,15 @@ function _bbWire(content,X){
   const setMode=m=>{const cur=_bbModel(X);if(m!==cur.mode){save('mlf',m==='gate_validate'?'xgb':'none');save('mode',m);}};
   const openRun=rid=>{augurRunSel=String(rid);augurSub='runs';save('augurSub','runs');renderApp();};
   root.onclick=e=>{
-    const t=e.target.closest('button,[data-bbrun]');if(!t||!root.contains(t))return;
+    const t=e.target.closest('button,[data-bbrun],[data-bbsort]');if(!t||!root.contains(t))return;
     const d=t.dataset;
     if(t.id)U.refocus=t.id;
-    if(d.bbq){U.queueOpen=!U.queueOpen;redraw();return;}
+    if(d.bbq){U.queueOpen=!U.queueOpen;_bbSwap(1);return;}
+    if(d.lgcalday){U.day=(U.day===d.lgcalday)?'':d.lgcalday;U.tN=0;_bbTblSwap(root);return;}
+    if(d.lgcalmo&&d.lgcal==='bb'){if(!t.disabled){const c=root.querySelector('.lg-cal');U.calMo=ledgerCalStep(_bbDays(),c?c.getAttribute('data-lgcalmonth'):'',+d.lgcalmo);_bbTblSwap(root);}return;}
+    if(d.bbdayoff){U.day='';U.tN=0;_bbTblSwap(root);return;}
+    if(d.bbmorerows){U.tN=(U.tN||60)+200;_bbTblSwap(root);return;}
+    if(d.bbsort){U.sort=(U.sort===d.bbsort)?('-'+d.bbsort):d.bbsort;_bbTblSwap(root);return;}
     if(d.bbopen){const k=d.bbopen;U.open=(U.open===k)?'':k;if(k==='strat'&&U.open)U.focusQ=true;redraw();return;}
     if(d.bbgoal){const g=d.bbgoal,M=_bbModes(),cur=_bbModel(X).mode;const def={backtest:'single',optimize:'auto',validate:'validate',ai:'ai'}[g];
       setMode((M[cur]&&M[cur].goal===g)?cur:def);U.open='';redraw();return;}
@@ -11707,6 +11866,8 @@ function _bbWire(content,X){
   };
   root.oninput=e=>{
     const t=e.target,d=t.dataset||{};
+    if(d.bbrq!=null){U.rq=t.value;_bbSwap(1);return;}
+    if(d.bbtq!=null){U.tq=t.value;U.tN=0;_bbTblSwap(root,1);return;}
     if(d.bbsearch){U.q=t.value;const L=root.querySelector('[data-bbplist]');if(L)L.innerHTML=_bbPickList(_bbModel(X),X,U.q);return;}
     if(d.bbnum){const k=d.bbnum,raw=String(t.value).trim(),v=(k==='comm_usd'||k==='slip_pts')?parseFloat(raw):parseInt(raw,10);
       if(raw===''||isNaN(v))return;
@@ -11715,7 +11876,8 @@ function _bbWire(content,X){
     if(d.bbcu){const st=_bbModel(X),pk=d.bbcu.split('|');U.cu[st.strat]=U.cu[st.strat]||{};U.cu[st.strat][pk[0]]=Object.assign({},U.cu[st.strat][pk[0]],{[pk[1]]:t.value});
       _bbLive(root,X);return;}
   };
-  root.onchange=e=>{const t=e.target,d=t.dataset||{};if(d.bbdate){save(d.bbdate,t.value||'');redraw();}};
+  root.onchange=e=>{const t=e.target,d=t.dataset||{};if(d.bbf){U['f_'+d.bbf]=t.value;U.tN=0;_bbTblSwap(root,1);return;}if(d.bbdate){save(d.bbdate,t.value||'');redraw();}};
+  _bbTblSwap(root,1);
   // keep keyboard focus where it was across a redraw; open the strategy picker with its search focused
   if(U.focusQ){U.focusQ=false;const q=root.querySelector('#bb-in-q');if(q)q.focus();}
   else if(U.refocus){const f=document.getElementById(U.refocus);U.refocus='';if(f&&root.contains(f)&&document.activeElement===document.body)f.focus({preventScroll:true});}
@@ -31359,6 +31521,7 @@ function _jobsRedraw(){if(activeTab!=='augur'){_tbSwap('tb-queue',_tbQueueHtml()
   if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc'
   ||augurSub==='paper2'||augurSub==='qqqpaper'||augurSub==='cmp2')   // (speed 12-27, board 397) both paper ledgers, COMPARE and EXPLORE read nothing from the job feed: each progress write redrew the whole ledger
   &&_tbSwap('tb-queue',_tbQueueHtml()))return;
+  if(augurSub==='exec2'&&_tbSwap('tb-queue',_tbQueueHtml())&&_bbSwap())return;   // (board 498) a progress beat changes the numbers in place
   if(augurSub==='runs'){const sg=_jobsSig(),was=window._jobsSigRuns;window._jobsSigRuns=sg;if(was===sg&&_tbSwap('tb-queue',_tbQueueHtml()))return;}
   renderApp();}
 // ── ML RESEARCH (RESEARCH tab, the first section, OPEN by default - no fold). Owner 2026-10-11: "add our ML
