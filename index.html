@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.81';
+const VERSION='102.82';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -33653,8 +33653,8 @@ function renderApp(){
       TTMSQZ_2_0_SQ12:'12-bar squeeze', TTMSQZ_2_0_SQ12R:'12-bar squeeze, hold to close', TTMSQZ_3_0_ES15N:'ES 15m, narrow search',
       TTMSQZ_3_0_ES30:'ES 30m, fixed settings', TTMSQZ_3_0_ES30N:'ES 30m, narrow search', TTMSQZ_3_0_ES30T:'deep-squeeze size',
       TTMSQZ_3_0_ES30SS:'structure stop', TTMSQZ_3_0_ES30SS20:'structure stop, check length 20',
-      TTMSQZ_3_0_ES30SSF2:'structure stop, exit on 2nd fade', TTMSQZ_3_0_ES30SSO:'structure stop, open-bar size', TTMSQZ_3_0_ES30SSOF2:'book leg',
-      TTMSQZ_3_0_ES30SSOF2R:'book leg, roll guard', TTMSQZ_3_0_ES30SSOF2R347:'book leg, roll guard 3 / 4 / 7',
+      TTMSQZ_3_0_ES30SSF2:'structure stop, exit on 2nd fade', TTMSQZ_3_0_ES30SSO:'structure stop, open-bar size', TTMSQZ_3_0_ES30SSOF2:'structure stop, open bar + 2nd fade',
+      TTMSQZ_3_0_ES30SSOF2R:'structure stop, open bar + 2nd fade, roll guard', TTMSQZ_3_0_ES30SSOF2R347:'structure stop, open bar + 2nd fade, roll guard 3 / 4 / 7',
       TTMSQZ_3_0_ES30TOF2:'ATR stop, deep-squeeze + open-bar size', TTMSQZ_3_0_NQ15:'NQ 15m, fixed settings', TTMSQZ_3_0_NQ15B:'NQ 15m range break',
       TTMSQZ_3_0_NQ15BN:'NQ 15m range break, searched', TTMSQZ_3_0_R5ES15:'ES 15m range break', TTMSQZ_3_0_R5NQ5:'NQ 5m range break',
       ETFDIP_DBL7_1_0:'ETF, 7-day low', ETFDIP_PB20_1_0:'ETF, pullback', ETFDIP_RSI2_1_0:'ETF, short RSI', GAPGO_C3_1_0:'big gaps only',
@@ -66559,8 +66559,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _rfArchLink=_nArch?('<span data-rfarch title="archived runs are hidden from this list by default" style="cursor:pointer;font-size:9px;color:'+(fArch?'var(--yellow)':'var(--text5)')+';text-decoration:underline">&#9707; '+(fArch?'hide':'show')+' '+_nArch+' archived</span>'):'';
         const _rfClearLink=(_anyF||APREF.rfQ)?'<span data-rfclear style="cursor:pointer;font-size:9px;color:var(--text5);text-decoration:underline">&#10005; clear filters</span>':'';
         const _rfNoteHtml=_rfNote?('<div style="font-size:9px;color:var(--text3);letter-spacing:.3px;padding:0 2px 8px">'+_c2TagEsc(_rfNote)+'</div>'):'';
+        const _rfRail='<button type="button" data-prview="rail" title="the run rail: a slim list beside the report - one status dot, the run, and ROC at $30k" style="'+_ctlUni+';position:absolute;right:0;top:-3px">&#9776; RAIL</button>';   // owner 1 January 2027: the switch between the two views stands top right in both of them
         const _rfBar=tail=>'<div data-rfbar style="display:flex;align-items:center;justify-content:flex-start;gap:var(--pr-bar-gap,6px);flex-wrap:wrap;margin:var(--pr-bar-m,7px 0 9px)">'
-          +_rfSearch+_famChips+_viewSeg+(tail||'')+'<button type="button" data-prview="rail" title="the run rail: a slim list beside the report - one status dot, the run, and ROC at $30k" style="'+_ctlUni+'">&#9776; RAIL</button>'+ledgerDensHtml('pr')+_rfArchLink+_rfClearLink+'</div>'+_rfNoteHtml;
+          +_rfSearch+_famChips+_viewSeg+(tail||'')+ledgerDensHtml('pr')+_rfArchLink+_rfClearLink+'</div>'+_rfNoteHtml;
         const rH=Math.min(.6,Math.max(.15,APREF.splitH||0.34));
         // stack-mode list height caps to the VIEWPORT (was a flat 520px that left the lower half of a tall screen empty — owner: "screen can support it, still scrolls").
         const _vhCap=Math.max(520,Math.round((window.innerHeight||900)*0.82));
@@ -66622,7 +66623,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _rlRow=(r,pin)=>{const on=String(r.id)===String(d&&d.id),vd=String((r.validate&&r.validate.verdict)||'').toUpperCase(),i=stratInfo(window.runStrat(r)),nv=_rlNum(r);
           return '<div class="prr'+(on?' on':'')+'" data-run="'+_c2TagEsc(String(r.id))+'"'+(pin?' data-rfpin="1"':'')+' title="'+_c2TagEsc((_c2IsVoid(r)?runText(RUN_VOID[String(r.id)]):(vd||'no verdict'))+(i.label?' · '+i.label:'')+(pin?' - opened from another screen; the filters above hide it':''))+'">'
             +'<span class="prd '+(_c2IsVoid(r)?'':vd==='PASS'?'ok':(vd==='WEAK'?'warn':(vd==='FAIL'?'bad':'')))+'"></span>'
-            +'<span class="prm"><span class="pr1"><b>'+_c2TagEsc(window._runLbl(r))+'</b>'+(window._avKind(r)?'<span style="font-size:9px;color:var(--text5)">'+(window._avSib(r)?'AV1·AV2':window._avKind(r))+'</span>':'')+'<span'+(_c2IsBook(r)?' title="'+_c2TagEsc(window.mixTip(r))+'"':'')+'>'+_c2TagEsc(_c2IsBook(r)?window.bookTitle(r):String(i.label||r.scope||''))+'</span>'
+            +'<span class="prm"><span class="pr1"><b>'+_c2TagEsc(window._runLbl(r))+'</b>'+(window._avKind(r)?'<span style="font-size:9px;color:var(--text5);flex:none">'+(window._avSib(r)?'AV1·AV2':window._avKind(r))+'</span>':'')+'<span'+(_c2IsBook(r)?' title="'+_c2TagEsc(window.mixTip(r))+'"':'')+'>'+_c2TagEsc(_c2IsBook(r)?window.bookTitle(r):String(i.label||r.scope||''))+'</span>'
             +'<span data-star="'+r.id+'" title="star" class="prs'+(r.starred?' on':'')+'">'+(r.starred?'★':'☆')+'</span></span>'
             +'<span class="pr2">'+_c2TagEsc([window.runMktTf(r),_rlDate(r.timestamp)].filter(Boolean).join(' · '))+'</span></span>'
             +'<span class="prn"><b class="'+nv[2]+'">'+nv[0]+'</b><small>'+nv[1]+'</small></span></div>';};
@@ -66668,7 +66669,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             return '<div class="pre" data-rlarch>'+(_rlRows.some(r=>String(window._runLbl(r))===_rfQnum)?'The older ':'')+a.slice(0,4).map(r=>'#'+_c2TagEsc(runShown(r))).join(', ')+(n>4?(' and '+(n-4)+' more'):'')+(n>1?' are':' is')+' archived'+(a.every(_rlHid)?(', and a filter above hides '+(n>1?'them':'it')+' too'):'')+'. <span data-rfarchshow style="cursor:pointer;color:var(--blue);text-decoration:underline;text-underline-offset:2px">Show archived runs</span></div>';})()
           :(!_rlRows.length?('<div class="pre">'+(_rfNote?(_c2TagEsc(_rfNote.charAt(0).toUpperCase()+_rfNote.slice(1))+'.'):'No runs match. Clear the search or a filter.')+'</div>'):'');
         const railTile=_rlCss+'<div class="prrail">'
-          +'<div class="prh"><b>Runs</b><select data-prfig title="the figure shown on the right of each run" onchange="savePref(\'rlFig\',this.value);renderApp()">'+[['','Auto'],['roc','ROC $30k'],['net','Net $'],['so','Sortino'],['ddp','DD %'],['dd5','DD5']].map(o=>'<option value="'+o[0]+'"'+(_rlFig===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span>'+_rlAll.length+' of '+allRuns.length+'</span></div>'
+          +'<div class="prh"><b>Runs</b><span style="white-space:nowrap;margin-left:6px">'+_rlAll.length+' of '+allRuns.length+'</span><select data-prfig title="the figure shown on the right of each run" onchange="savePref(\'rlFig\',this.value);renderApp()">'+[['','Auto'],['roc','ROC $30k'],['net','Net $'],['so','Sortino'],['ddp','DD %'],['dd5','DD5']].map(o=>'<option value="'+o[0]+'"'+(_rlFig===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
+            +'<span data-prview="table" title="the full table: every column, column sorts and the grouped view" style="cursor:pointer;white-space:nowrap;color:var(--text3)">&#9638; table view</span></div>'
           +'<div class="prf">'
             +'<label class="pri"><span style="color:var(--text4)">&#8981;</span><input data-rfq type="text" value="'+_rfQv+'" spellcheck="false" autocomplete="off" placeholder="Search run number, family or file" title="A run number is found even when it is not one of the runs loaded here. Any other text narrows by strategy, family, market, timeframe or mode. Esc clears it.">'+(APREF.rfQ?'<span data-rfqx title="clear the search" style="cursor:pointer;color:var(--text4)">&#10005;</span>':'')+'</label>'
             +'<div class="prfr"><label class="pri"><select data-prfam title="family">'+'<option value="">All families</option>'+_famsAll.map(f=>'<option value="'+_c2TagEsc(f)+'"'+(fFam===f?' selected':'')+'>'+_c2TagEsc((famNum(f)!=null?famNum(f)+' · ':'')+window.famShow(f))+'</option>').join('')+'</select></label>'
@@ -66679,12 +66681,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span data-rfstar class="'+(fStar?'on':'')+'">'+(fStar?'&#9733; starred only':'starred')+'</span>'
             +(_nArch?('<span data-rfarch class="'+(fArch?'on':'')+'">'+(fArch?'hide':'show')+' '+_nArch+' archived</span>'):'')
             +((_anyF||APREF.rfQ||_rlVer)?'<span data-prclear>clear filters</span>':'')
-            +'<span data-prview="table" title="the full table: every column, column sorts and the grouped view" style="margin-left:auto">table view</span></div>'
+            +'</div>'
           +'<div id="res-listscroll" style="overflow:auto;max-height:76vh">'
             +((_pinOn&&_pinRec)?_rlRow(_pinRec,true):'')
             +_rlNow+(_rlRows.length?_lzCut('rail',_rlRows,r=>_rlRow(r,false)).map(r=>_rlRow(r,false)).join(''):'')+_rlNoteX
           +'</div>'+_runsMoreRowX+'</div>';
-        const listTile=tile('<div class="lbl" style="font-size:14px;letter-spacing:2px;color:var(--text4)">PAST RUNS · '+sorted.length+(sorted.length!==allRuns.length?' / '+allRuns.length:'')+'</div>'+_rfBar(_prMoreBtn)+_pinNote+tbl+_runsMoreRowX);
+        const listTile=tile('<div class="lbl" style="position:relative;padding-right:76px;font-size:14px;letter-spacing:2px;color:var(--text4)">'+_rfRail+'PAST RUNS · '+sorted.length+(sorted.length!==allRuns.length?' / '+allRuns.length:'')+'</div>'+_rfBar(_prMoreBtn)+_pinNote+tbl+_runsMoreRowX);
         // overflow:visible is REQUIRED — the themed .hero-card sets overflow:hidden, which
         // would trap the sticky checklist-pills row (sticky breaks under any non-visible
         // overflow ancestor). Inline beats the class so the pinned pills work on every theme.
@@ -66779,7 +66781,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(open){const shown=showAll?g.rs:g.rs.slice(0,4);
             rows='<div style="margin-top:6px;display:flex;flex-direction:column;gap:2px">'+_gHdr+shown.map((r,i)=>_gRow(r,i===0)).join('')+((g.rs.length>4&&!showAll)?'<div data-grpall="'+encodeURIComponent(g.k)+'" style="cursor:pointer;font-size:9px;color:var(--blue);padding:4px 8px">show all '+g.rs.length+' runs ▾</div>':'')+'</div>';}
           return '<div style="'+_gcard+'">'+head+rows+'</div>';}).join('');
-        const _grpCtl='<div class="lbl" style="font-size:14px;letter-spacing:2px;color:var(--text4)">PAST RUNS · by '+(_gGroupBy==='market'?'market':(_gGroupBy==='mode'?'mode':'strategy'))+' · '+_groups.length+' group'+(_groups.length===1?'':'s')+'</div>'+_rfBar('<select data-resgroupby style="'+_ctlUni+';-webkit-appearance:none;-moz-appearance:none;appearance:none;text-align-last:left"><option value="strat"'+(_gGroupBy==='strat'?' selected':'')+'>group: strategy</option><option value="market"'+(_gGroupBy==='market'?' selected':'')+'>group: market</option><option value="mode"'+(_gGroupBy==='mode'?' selected':'')+'>group: mode</option></select><span data-reskeepers title="show only deploy-ready runs: validated PASS with the lockbox or walk-forward held" style="'+_ctlUni+(_gKeeps?';background:color-mix(in srgb,#1d9e75 16%,var(--bg1));color:#1d9e75;border-color:#1d9e75':'')+'">✓ keepers only</span>'+'');
+        const _grpCtl='<div class="lbl" style="position:relative;padding-right:76px;font-size:14px;letter-spacing:2px;color:var(--text4)">'+_rfRail+'PAST RUNS · by '+(_gGroupBy==='market'?'market':(_gGroupBy==='mode'?'mode':'strategy'))+' · '+_groups.length+' group'+(_groups.length===1?'':'s')+'</div>'+_rfBar('<select data-resgroupby style="'+_ctlUni+';-webkit-appearance:none;-moz-appearance:none;appearance:none;text-align-last:left"><option value="strat"'+(_gGroupBy==='strat'?' selected':'')+'>group: strategy</option><option value="market"'+(_gGroupBy==='market'?' selected':'')+'>group: market</option><option value="mode"'+(_gGroupBy==='mode'?' selected':'')+'>group: mode</option></select><span data-reskeepers title="show only deploy-ready runs: validated PASS with the lockbox or walk-forward held" style="'+_ctlUni+(_gKeeps?';background:color-mix(in srgb,#1d9e75 16%,var(--bg1));color:#1d9e75;border-color:#1d9e75':'')+'">✓ keepers only</span>'+'');
         const _pinGrpRow=!_pinOn?'':('<div style="'+_gcard+'">'+(_pinRec?_gRow(_pinRec,false,true)
           :('<div data-run="'+_c2TagEsc(_pinId)+'" data-rfpin="1" title="'+_pinTip+'" style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:var(--fsxs);outline:1px solid var(--blue)">'
             +_pinMark.trim()+'<span style="color:var(--text3)">#'+_c2TagEsc(_pinId)+' &middot; loading</span></div>'))+'</div>');
