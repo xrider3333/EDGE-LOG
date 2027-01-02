@@ -26,7 +26,7 @@ from .auto import (run_auto, _is_real as _sel_is_real, _METRIC_KEYS as _SEL_METR
 from .optimize import run_grid
 from .analytics import probability_backtest_overfitting, equity_curve_from_pnls, power_stats
 from .analytics import strip_lb_tails
-from .analytics import overfit_summary
+from .analytics import overfit_summary, own_luck_mark
 from .analytics import (sharpe_from_trades as _sharpe_shared,
                         sortino_from_trades as _sortino_shared,
                         avg_win_loss as _avg_wl_shared)
@@ -1364,6 +1364,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
     #    over the optimisation window only, so the web can pool IS with WF / LB or show it alone. ──
     win_dist_is = None
     mae_mfe_is = None
+    _isb = None
     if champ:
         try:
             _isb = run_backtest(strategy, instrument=instrument, timeframe=timeframe,
@@ -1379,6 +1380,21 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                 mae_mfe_is = _mmfe2(_isb["trades"], _h, _l, steps=_s)
         except Exception:
             pass
+
+    # ── Board 491 (owner yes 2027-01-01): the CROWNED setting's own luck mark, from the play just above - no
+    #    extra backtest. `dsr` judges the search's best setting, often another one. Report only. ──
+    luck_own = None
+    if champ:
+        try:
+            _ix = load_master_arrays(master, date_from=opt_from, date_to=opt_to)["index"]
+            _key = lambda p: tuple(sorted(p.items()))
+            _extra = {_key(p) for p in also_try or ()} - {_key(p) for p in A.get("_tried") or ()}   # as n_evaluated counts them
+            luck_own = own_luck_mark([t[2] for t in (_isb or {}).get("trades") or []],
+                                     max(0.1, (_ix[-1] - _ix[0]).days / 365.25),      # years as run_auto's own mark
+                                     dsr, int(A.get("n_evaluated") or 0) + len(_extra),
+                                     champ == (A.get("best_params") or {}))
+        except Exception as _le:
+            luck_own = {"v": 1, "err": f"{type(_le).__name__}: {str(_le)[:160]}"}
 
     # ── WALK-FORWARD out-of-sample distributions (1G/1H WF scope): concatenate the
     #    per-fold OOS trades of the PRIMARY (stronger) scheme — each fold's champion tested
@@ -1861,6 +1877,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
         "wfe": round(wfe, 3), "folds_held": int(held), "n_folds": n_folds, "wf_ran": wf_ran,
         "transfer": transfer,
         "dsr": (dsr.get("dsr") if dsr else None),
+        "luck_own": luck_own,         # board 491: the same mark for the crowned setting, mild and strict (report only)
         "is_pf": float(bestA.get("profit_factor", 0) or 0),
         "is_dd": abs(float((bestA or {}).get("max_drawdown", 0) or 0)),   # in-sample champion max DD magnitude (points) → MAR
         "is_sharpe": (dsr.get("winner_sharpe") if dsr else None),

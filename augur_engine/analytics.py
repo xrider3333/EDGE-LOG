@@ -619,6 +619,44 @@ def monte_carlo_drawdown(pnls, n_sims=1000, block=1, seed=42):
                 n_sims=int(n_sims), block=bs)
 
 
+def _luck_bar(sr_var, n_cfg):
+    """The Sharpe the best of n_cfg settings without an edge is expected to show (annualised)."""
+    return (math.sqrt(sr_var) * ((1 - _GAMMA) * _sst.norm.ppf(1 - 1.0 / n_cfg)
+                                 + _GAMMA * _sst.norm.ppf(1 - 1.0 / (n_cfg * math.e))))
+
+
+def _mark_against(winner, sr0, years):
+    """P(true Sharpe > the bar sr0) for an annualized_sr() dict."""
+    sr, T = winner["sr"], winner["n"]
+    tpy = T / years
+    sr_t, sr0_t = sr / math.sqrt(tpy), sr0 / math.sqrt(tpy)      # per-trade units
+    den = math.sqrt(max(1e-9, 1 - winner["skew"] * sr_t
+                        + ((winner["kurt"] - 1) / 4.0) * sr_t ** 2))
+    return float(_sst.norm.cdf(((sr_t - sr0_t) * math.sqrt(T - 1)) / den))
+
+
+def own_luck_mark(pnls, years, dsr, n_all, same_setting):
+    """Board 491: the luck mark of the setting a validate CROWNED. The saved `dsr` judges the best setting of the
+    first search, which is often another one. REPORT ONLY - no gate, check or verdict reads it.
+      pnls   the crowned setting's net trades over the whole search window (everything before the held-back part)
+      dsr    the run's saved mark: its bar and the spread of Sharpes behind it
+      n_all  every setting tried, auto-expand's widened ranges and earlier rounds too
+    mark / luck_bar / n_first = against the saved bar (mild); mark_all / luck_bar_all / n_all = the same bar with every
+    setting counted (strict; it keeps the spread of the first search). {"err": why} when it cannot be worked out."""
+    if not isinstance(dsr, dict) or dsr.get("luck_bar") is None:
+        return {"v": 1, "err": "the run has no luck mark"}
+    w = annualized_sr(pnls, years)
+    if w is None:
+        return {"v": 1, "err": "fewer than 3 trades, or all alike, in the search window"}
+    n_first = int(dsr["n_cfg"])
+    n_all = max(n_first, int(n_all or 0))
+    bar_all = dsr["luck_bar"] if n_all == n_first else _luck_bar(dsr["sr_var"], n_all)
+    return {"v": 1, "sharpe": w["sr"], "n_obs": w["n"], "skew": w["skew"], "kurt": w["kurt"], "years": float(years),
+            "luck_bar": dsr["luck_bar"], "n_first": n_first, "mark": _mark_against(w, dsr["luck_bar"], years),
+            "luck_bar_all": float(bar_all), "n_all": n_all, "mark_all": _mark_against(w, bar_all, years),
+            "same_setting": bool(same_setting)}
+
+
 def deflated_sharpe(winner, sample_srs, n_cfg, years):
     """Deflated Sharpe of the grid winner vs the best-of-N luck bar.
     winner: an annualized_sr() dict; sample_srs: annualized SRs across sampled configs;
@@ -629,14 +667,9 @@ def deflated_sharpe(winner, sample_srs, n_cfg, years):
     if winner is None or len(srs) < 8 or not n_cfg or n_cfg < 2:
         return None
     vsr = float(np.var(srs, ddof=1))
-    sr0 = (math.sqrt(vsr) * ((1 - _GAMMA) * _sst.norm.ppf(1 - 1.0 / n_cfg)
-                             + _GAMMA * _sst.norm.ppf(1 - 1.0 / (n_cfg * math.e))))
+    sr0 = _luck_bar(vsr, n_cfg)
     sr, T = winner["sr"], winner["n"]
-    tpy = T / years
-    sr_t, sr0_t = sr / math.sqrt(tpy), sr0 / math.sqrt(tpy)      # per-trade units
-    den = math.sqrt(max(1e-9, 1 - winner["skew"] * sr_t
-                        + ((winner["kurt"] - 1) / 4.0) * sr_t ** 2))
-    dsr = float(_sst.norm.cdf(((sr_t - sr0_t) * math.sqrt(T - 1)) / den))
+    dsr = _mark_against(winner, sr0, years)
     return dict(winner_sharpe=float(sr), luck_bar=float(sr0), dsr=dsr, n_cfg=int(n_cfg),
                 # C9 (report-only additions): the inputs, so a reader can audit the haircut
                 sr_var=vsr, n_sr=len(srs), skew=float(winner["skew"]),
