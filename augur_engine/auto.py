@@ -1102,10 +1102,12 @@ def _wf_fold_row(ev, H, L, space, dp, pkeys, seed, n_trials, min_trades, cost_pt
 # How long _run_folds_parallel waits for the pool to START (create the executor + submit
 # every fold) before giving up. Overridable for a machine that needs more headroom.
 _WF_POOL_BOOT_TIMEOUT_S = float(os.environ.get("EDGELOG_WF_POOL_TIMEOUT_S", "60"))
+# How often the parent reads the workers' trial counts for the progress line (board 499).
+_WF_TALLY_S = 2.0
 
 
 def _boot_wf_pool(specs, nproc, strategy, master, date_from, date_to, arrays_to_send,
-                  cost_pts, session, warm_days=0):
+                  cost_pts, session, warm_days=0, tally=None):
     """Create the fold pool and submit every fold. Split out of _run_folds_parallel so it
     can be run on its own thread (see _WF_POOL_BOOT_TIMEOUT_S below) and so a test can
     swap it for a fake that never returns without touching real multiprocessing."""
@@ -1114,16 +1116,18 @@ def _boot_wf_pool(specs, nproc, strategy, master, date_from, date_to, arrays_to_
     from . import wf_pool as WP
     ex = ProcessPoolExecutor(max_workers=nproc, initializer=WP.init_worker,
                              initargs=(strategy, master, date_from, date_to, arrays_to_send,
-                                       cost_pts, session, int(warm_days or 0), _R.asked_settings()))
+                                       cost_pts, session, int(warm_days or 0), _R.asked_settings(), tally))
     futs = [ex.submit(WP.fold_task, s) for s in specs]
     return ex, futs
 
 
 def _run_folds_parallel(strategy, master, date_from, date_to, arrays_to_send, cost_pts,
                         session, space, dp, pkeys, seed, n_trials, min_trades, fold_specs,
-                        workers, progress_cb, n_total, warm_days=0, on_row=None):
-    """Drive wf_pool: one process per fold up to `workers`. Progress is reported per
-    finished fold (a fold is n_trials of the total). Rows come back in fold order.
+                        workers, progress_cb, n_total, warm_days=0, on_row=None, done0=0):
+    """Drive wf_pool: one process per fold up to `workers`. Rows come back in fold order.
+    Progress (board 499): the trials finished so far in ALL folds, read every _WF_TALLY_S from
+    the shared array the workers count in, so a stage of hours moves between two finished folds.
+    `done0` = trials of folds reused from an earlier run. Counting touches no number of a fold.
 
     Windows spawn note (2026-09-14). Starting a worker hands it its bootstrap data over a
     pipe (multiprocessing.reduction.dump, stdlib) with no timeout of its own. Observed on
@@ -1140,11 +1144,19 @@ def _run_folds_parallel(strategy, master, date_from, date_to, arrays_to_send, co
     speedup for that call. See tests/test_wf_parallel.py::
     test_parallel_pool_boot_timeout_falls_back_to_sequential.
     """
-    from concurrent.futures import as_completed
+    from concurrent.futures import FIRST_COMPLETED, wait
     nproc = max(1, min(int(workers), len(fold_specs)))
     specs = [(f, s0, s1, t0, t1, space, dp, pkeys, seed, n_trials, min_trades,
               int(warm_days or 0))
              for (f, s0, s1, t0, t1) in fold_specs]
+
+    tally = None
+    if progress_cb:
+        try:
+            from multiprocessing.sharedctypes import RawArray
+            tally = RawArray("i", max(s[0] for s in specs) + 1)
+        except Exception:
+            tally = None                 # progress per finished fold only, as before
 
     boot = {}
     abandoned = threading.Event()
@@ -1156,7 +1168,7 @@ def _run_folds_parallel(strategy, master, date_from, date_to, arrays_to_send, co
             with _R.one_method(asked):
                 ex, futs = _boot_wf_pool(specs, nproc, strategy, master, date_from, date_to,
                                          arrays_to_send, cost_pts, session,
-                                         int(warm_days or 0))
+                                         int(warm_days or 0), tally=tally)
         except BaseException as exc:
             boot["error"] = exc
             return
@@ -1179,22 +1191,32 @@ def _run_folds_parallel(strategy, master, date_from, date_to, arrays_to_send, co
     ex, futs = boot["ex"], boot["futs"]
 
     rows = {}
-    done = 0
+    told = -1
+    left = set(futs)
     with ex:
         try:
-            for fut in as_completed(futs):
-                res = fut.result()
-                f, row = res[0], res[1]
-                if len(res) > 2:
-                    # W46: the worker's failed cache writes / None backtests for this fold
-                    # (its own process counters never reach this one otherwise)
-                    TC.merge_health(res[2])
-                rows[f] = row
-                if on_row:
-                    on_row(f, row)
-                done += n_trials
+            while left:
+                ready, left = wait(left, timeout=_WF_TALLY_S if progress_cb else None,
+                                   return_when=FIRST_COMPLETED)
+                for fut in ready:
+                    res = fut.result()
+                    f, row = res[0], res[1]
+                    if len(res) > 2:
+                        # W46: the worker's failed cache writes / None backtests for this fold
+                        # (its own process counters never reach this one otherwise)
+                        TC.merge_health(res[2])
+                    rows[f] = row
+                    if on_row:
+                        on_row(f, row)
                 if progress_cb:
-                    progress_cb(min(done, n_total), n_total)
+                    done = int(done0) + sum(
+                        n_trials if s[0] in rows else
+                        (min(n_trials, max(0, tally[s[0]])) if tally is not None else 0)
+                        for s in specs)
+                    # called on every round, also when the count stands still: the runner's
+                    # STOP / PAUSE check lives in this callback
+                    told = max(told, min(done, n_total))
+                    progress_cb(told, n_total)
         except BaseException:
             # a web STOP arrives as an exception out of progress_cb, a worker's own
             # failure (an out-of-memory fold included) out of fut.result(): cancel what
@@ -1503,7 +1525,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                     arrays if _arrays_supplied else None, cost_pts, session,
                     space, dp, pkeys, seed, n_trials, min_trades, fold_specs,
                     int(workers), progress_cb, n_total, warm_days=_warm_days,
-                    on_row=_keep_fold)
+                    on_row=_keep_fold, done0=n_trials * len(_saved))
             except Exception as _pe:
                 if isinstance(_pe, EngineOutOfMemory):
                     # W46 review: a worker that ran out of memory after every retry. Its
@@ -1520,11 +1542,11 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
         if _rows is not None:
             records.extend(r for r in _rows if r)
         else:
-            _done = [0]
+            _done = [n_trials * len(_saved)]
 
             def _tick(_i):
                 _done[0] += 1
-                if progress_cb and _done[0] % 10 == 0:
+                if progress_cb:
                     progress_cb(_done[0], n_total)
             for (f, tr_start, tr_end, te_s, te_e) in fold_specs:
                 row = _wf_fold_row(_ev, Hx, Lx, space, dp, pkeys, seed, n_trials, min_trades,
@@ -1577,7 +1599,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 pe = _collapse(samp.ask(), dp)
                 _eval_one(pe)
                 done += 1
-                if progress_cb and (done % 10 == 0 or done == n_trials):
+                if progress_cb:
                     progress_cb(done, n_trials)
             while done < n_trials:
                 batch = min(batch_n, n_trials - done)
@@ -1606,14 +1628,14 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                         pe = _collapse(samp.ask(), dp)
                         _eval_one(pe)
                         done += 1
-                        if progress_cb and (done % 10 == 0 or done == n_trials):
+                        if progress_cb:
                             progress_cb(done, n_trials)
                 else:
                     for pe0 in proposals:
                         pe = _collapse(dict(pe0), dp)
                         _eval_one(pe)
                         done += 1
-                        if progress_cb and (done % 10 == 0 or done == n_trials):
+                        if progress_cb:
                             progress_cb(done, n_trials)
                         if done >= n_trials:
                             break
@@ -1624,7 +1646,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
             for i in range(n_trials):
                 pe = _collapse(samp.ask(), dp)
                 _eval_one(pe)
-                if progress_cb and (i % 10 == 0 or i + 1 == n_trials):
+                if progress_cb:
                     progress_cb(i + 1, n_trials)
         for pe in also_try or ():
             if tuple(sorted(pe.items())) not in seen:

@@ -621,6 +621,7 @@ HEARTBEAT_SEC = 60.0             # heartbeat_at cadence (each write = one web re
 ORPHAN_HB_STALE_MIN = 4.0        # heartbeat older than this and the worker is gone
 ORPHAN_LEGACY_STALE_MIN = 60.0   # no heartbeat field (claim made by pre-09-07 code)
 ORPHAN_SWEEP_SEC = 600.0 if _IS_WORKER else 120.0
+PROGRESS_WRITE_SEC = 5.0         # at most one progress write per job in this time (board 499)
 CTRL_CHECK_SEC = 3.0             # STOP/PAUSE poll cadence inside a running job
 CTRL_BACKSTOP_SEC = 60.0         # with the job's listener alive, a real read only this often
 
@@ -1038,6 +1039,13 @@ def pin_job_window(job: dict):
         return None
     job["date_to"] = d
     return d
+
+
+def progress_figure(done, total):
+    """A job's `progress` in tenths of a percent, 0 to 100 (board 499). A whole figure stays an int, as every
+    reader knew it; 0 stays 0 (> 0 means "was already running somewhere")."""
+    p = max(0.0, min(100.0, round(100.0 * done / total, 1)))
+    return int(p) if p == int(p) else p
 
 
 def process_job(job: dict, progress_cb=None) -> dict:
@@ -2995,15 +3003,15 @@ class FirestoreQueue:
                         log(f"  running {snap.id}: {job.get('type','backtest')} "
                             f"{job.get('strategy')} {job.get('instrument')}…")
                         last = [0.0]
-                        last_pct = [-1]
+                        last_pct = [-1, 0.0]          # last figure written, when
                         _jc = _JobCtrl(ref)
 
                         # The progress callback doubles as the STOP/PAUSE check: every
                         # CTRL_CHECK_SEC it reads the job's `control` flag. All control I/O is
                         # fail-safe -> any error falls through to normal running, so a flaky
                         # read can never break a backtest, only miss one stop/pause check.
-                        # The PROGRESS write only happens when the whole-percent figure moved
-                        # (2026-09-07): with several jobs running at once, a same-value write
+                        # The PROGRESS write only happens when the figure moved, in tenths of a
+                        # percent and at most once per PROGRESS_WRITE_SEC (board 499; 2026-09-07): with several jobs running at once, a same-value write
                         # every 1.5 s was thousands of billed web reads an hour per job for
                         # nothing the screen could show.
                         def cb(done, total, _ref=ref, _last=last, _lp=last_pct, _jc=_jc):
@@ -3036,9 +3044,9 @@ class FirestoreQueue:
                                     ctrl = None
                             if ctrl == "stop":
                                 raise _JobStopped()
-                            _pct = round(100 * done / total)
-                            if _pct != _lp[0]:
-                                _lp[0] = _pct
+                            _pct = progress_figure(done, total)
+                            if _pct != _lp[0] and time.time() - _lp[1] >= PROGRESS_WRITE_SEC:
+                                _lp[0], _lp[1] = _pct, time.time()
                                 try:
                                     _ref.update({"status": "running", "progress": _pct})
                                 except Exception:

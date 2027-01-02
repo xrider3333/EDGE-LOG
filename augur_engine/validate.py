@@ -95,6 +95,8 @@ def _engine_epoch():
 #   the runner's heartbeat and stamped on the job doc. One job per runner process, so a module-level
 #   dict is enough. stage_n is the stage's place in VALIDATE_STAGES (None for a stage not in it).
 VALIDATE_STAGES = ("stage_a", "stage_b", "selection", "lockbox", "whole_run", "surrogate", "gate", "pills")
+#   Board 499: `done` / `of` = trials finished / trials in this stage, only in the two stages that count
+#   trials (stage_a, stage_b); missing in every other stage.
 CURRENT_STAGE = {}
 
 
@@ -919,10 +921,14 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
     lb_from = lb_start.isoformat()
     opt_from = full_lo.isoformat() if full_lo else None
 
-    def _stage(lo, hi):
+    def _stage(lo, hi, part=None, parts=1):
+        # the fraction goes on as it is (board 499: whole percents hid a stage that was moving);
+        # `part` of `parts` = this call's share of its stage's trial count, None = no trials to count
         def cb(done, total):
+            if total and part is not None:
+                CURRENT_STAGE.update({"done": int(part * total + min(done, total)), "of": int(parts * total)})
             if progress_cb and total:
-                progress_cb(int(lo + (hi - lo) * done / total), 100)
+                progress_cb(lo + (hi - lo) * done / total, 100)
         return cb
 
     # ── Stage 0 (optional) — AI-evolve the strategy CODE on the pre-lockbox window,
@@ -951,7 +957,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
     #    after it come the out-of-sample re-test, auto-expand, surrogate, neighbourhood,
     #    equity-top and DSR, none of which ticks. The wrapper only observes; it forwards
     #    every tick unchanged.
-    _a_prog = _stage(aS, aE)
+    _a_prog = _stage(aS, aE, 0)
     _a_search_done = [False]
 
     def _a_cb(done, total):
@@ -1006,12 +1012,12 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
     #    ANCHORED = expanding window (re-optimizes on ALL history up to each fold). We run
     #    both, report each, and drive the gate off the STRONGER scheme (higher fold
     #    consistency, then WFE) — the one you'd actually deploy. Ties -> rolling.
-    def _run_wf(mode, c0, c1):
+    def _run_wf(mode, c0, c1, part):
         Bm = run_auto(strategy, instrument=instrument, timeframe=timeframe, session=session,
                       source=source, method="walkforward", wf_mode=mode, oos=True,
                       wf_folds=wf_folds, n_trials=n_trials, cost_pts=cost_pts,
                       min_trades=min_trades, top_n=20, seed=seed,
-                      date_from=opt_from, date_to=opt_to, progress_cb=_stage(c0, c1),
+                      date_from=opt_from, date_to=opt_to, progress_cb=_stage(c0, c1, part, 2),
                       warm_days=_warm_days, wf_cut=wf_cut,
                       workers=_wf_workers, **_dd_wf_kw) or {}
         ran = bool(Bm.get("wf"))
@@ -1030,9 +1036,9 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
 
     _bmid = (bS + bE) // 2
     _clk.begin("stage_b")
-    wf_roll = _run_wf("rolling", bS, _bmid)
+    wf_roll = _run_wf("rolling", bS, _bmid, 0)
     _clk.split("stage_b", "stage_b_rolling")
-    wf_anch = _run_wf("anchored", _bmid, bE)
+    wf_anch = _run_wf("anchored", _bmid, bE, 1)
     _clk.end("stage_b", tail="stage_b_anchored")
     # primary = the stronger scheme (fold consistency, then WFE); ties -> rolling
     _prim = (wf_anch if (wf_anch["ran"] and

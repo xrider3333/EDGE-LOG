@@ -28,12 +28,15 @@ _W = {}
 
 
 def init_worker(strategy, master, date_from, date_to, arrays, cost_pts, session,
-                warm_days=0, method_params=None):
+                warm_days=0, method_params=None, tally=None):
     """Pool initializer: one evaluator per worker process, built the way run_auto builds
     its own. `arrays` is None when the worker should reload from `master`. `warm_days`
     (RESEARCH.md item 7) is handed straight to make_slice_evaluator so a worker's fold
     warms up exactly like the in-line loop's does; 0 keeps the old behaviour. `method_params` = the settings
-    the parent run asks its price method with (rolls.one_method is per thread, so a new process knows nothing of it)."""
+    the parent run asks its price method with (rolls.one_method is per thread, so a new process knows nothing of it).
+    `tally` (board 499) = a shared array with one slot per fold: each fold writes its count of finished trials there,
+    for the progress line only. No lock: a slot has one writer, and a worker that is ended can hold nothing."""
+    _W["tally"] = tally
     from . import rolls as _R
     with _R.one_method(method_params):
         _init(strategy, master, date_from, date_to, arrays, cost_pts, session, warm_days)
@@ -81,7 +84,12 @@ def fold_task(spec):
      min_trades) = spec[:11]
     warm = bool(int(spec[11])) if len(spec) > 11 else bool(_W.get("warm"))
     h0 = TC.health_stats()
+    tally = _W.get("tally")
+    tick = None
+    if tally is not None and 0 <= f < len(tally):
+        def tick(i):
+            tally[f] = i
     row = _wf_fold_row(_W["ev"], _W["H"], _W["L"], space, dp, pkeys, seed, n_trials,
                        min_trades, _W["cost_pts"], f, tr_start, tr_end, te_s, te_e,
-                       index=_W.get("IDX"), warm=warm, steps=_W.get("S"))
+                       index=_W.get("IDX"), warm=warm, steps=_W.get("S"), tick=tick)
     return f, row, TC.health_delta(h0, TC.health_stats(), pid=os.getpid())

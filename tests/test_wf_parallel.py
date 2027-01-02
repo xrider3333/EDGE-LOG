@@ -193,27 +193,27 @@ def test_parallel_pool_boot_timeout_falls_back_to_sequential(strat_path, monkeyp
     assert seq["best_params"] == stalled["best_params"]
 
 
-def test_inline_progress_is_reported_per_ten_trials(strat_path):
+def test_inline_progress_is_reported_per_trial(strat_path):
     seen = []
     run_auto(strat_path, arrays=_arrays(), method="walkforward", wf_folds=3, n_trials=20,
              seed=5, min_trades=5, oos=True, auto_expand=False, workers=1,
              progress_cb=lambda d, t: seen.append((d, t)))
     assert seen and seen[-1] == (60, 60)
-    assert all(d % 10 == 0 or d == 60 for d, _ in seen)
+    assert [d for d, _ in seen[:60]] == list(range(1, 61))      # board 499: every trial
 
 
-def test_parallel_progress_arrives_per_fold(strat_path):
-    """Progress arrives per finished fold (20/40/60) when the pool actually starts. If it
+def test_parallel_progress_only_goes_up_and_ends_full(strat_path):
+    """Progress is the trials finished in all folds (board 499) when the pool actually starts. If it
     cannot -- the real, occasional case this machine's live runner fleet produces, see the
     Windows-spawn-timeout note on _run_folds_parallel -- run_auto's existing pool-failure
-    handling reruns the folds in-line and progress arrives per ten trials instead, same as
-    test_inline_progress_is_reported_per_ten_trials. Both are correct reporting, just at
-    different granularity, so this only pins what holds true either way: every checkpoint
-    is a real multiple of ten, it never goes backwards, and it finishes at (60, 60)."""
+    handling reruns the folds in-line and progress arrives per trial instead, same as
+    test_inline_progress_is_reported_per_trial. Both are correct reporting, just at
+    different granularity, so this only pins what holds true either way:
+    it never goes backwards, and it finishes at (60, 60)."""
     seen = []
     run_auto(strat_path, arrays=_arrays(), method="walkforward", wf_folds=3, n_trials=20,
              seed=5, min_trades=5, oos=True, auto_expand=False, workers=2,
              progress_cb=lambda d, t: seen.append((d, t)))
     assert seen[-1] == (60, 60)
-    assert all(d % 10 == 0 for d, _ in seen)
+    assert all(0 <= d <= 60 and t == 60 for d, t in seen)
     assert [d for d, _ in seen] == sorted(d for d, _ in seen)
