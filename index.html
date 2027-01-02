@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.96';
+const VERSION='102.97';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -378,7 +378,7 @@ button{cursor:pointer;font-family:'JetBrains Mono',monospace;border:none;transit
    see is the whole point of these chips lost: the WEBULL chip says whether the paper box is still running, and
    the gate chip whether NinjaTrader is taking signals ungated. It carries the bar's own background for the
    tabs to pass behind. */
-.tbstat{margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 0 0 14px;font-size:var(--fsxs);color:var(--text5);letter-spacing:1px;white-space:nowrap;flex-shrink:0}
+.tbstat{margin-left:auto;position:sticky;right:0;z-index:2;background:color-mix(in srgb,var(--bg) 85%,var(--bg1));display:flex;align-items:center;gap:6px;padding:0 0 0 14px;font-size:var(--fsxs);color:var(--text5);letter-spacing:1px;white-space:nowrap;flex-shrink:0}
 /* PHONE. Below 700 px the logo, the tabs, the status chips and NET / GROSS + gear + OUT cannot all fit on one
    line, and the owner asked for the tab row to SCROLL rather than wrap the bar onto a third row. So on a phone
    the status chips ride on the right of the SECOND row instead, which is pinned too: the tabs still scroll
@@ -511,12 +511,13 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .tbdotwrap{position:relative;display:inline-flex;align-items:center}
 .tbdot{background:none;border:none;padding:2px 4px;cursor:pointer;line-height:1;display:inline-flex;align-items:center}
 .tbdot-i{display:inline-block;width:8px;height:8px;border-radius:50%}
-.tbdot-panel{position:absolute;top:100%;right:0;z-index:60;display:flex;flex-direction:column;gap:5px;min-width:190px;
+/* fixed: the tab strip it sits in cuts off everything below its own line (board 497) */
+.tbdot-panel{position:fixed;top:auto;align-self:flex-start;margin-top:15px;right:16px;max-width:min(840px,calc(100vw - 32px));z-index:60;display:flex;flex-direction:column;gap:5px;min-width:190px;
   padding:8px 10px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;font-size:10px;letter-spacing:.4px;white-space:nowrap;
   box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tbdot-panel[hidden]{display:none}
 @media (hover:hover){.tbdotwrap:hover .tbdot-panel{display:flex}}
-@media (max-width:700px){.nav-subrow .tbdot-panel{position:fixed;top:82px;left:8px;right:8px;min-width:0;white-space:normal;z-index:120}.nav-subrow .tbdot-panel .tbdot-row{flex-wrap:wrap}}
+@media (max-width:700px){.nav-subrow .tbdot-panel{position:fixed;margin-top:0;max-width:none;top:82px;left:8px;right:8px;min-width:0;white-space:normal;z-index:120}.nav-subrow .tbdot-panel .tbdot-row{flex-wrap:wrap}}
 @media (max-width:700px){#res-detail div:has(>span>[data-pmet]){flex-wrap:wrap!important}}
 @media (max-width:700px){.cmpovl-key{position:static!important;margin-top:6px}}
 @media (max-width:700px){#strat-dropdown [data-stratopt]{white-space:normal!important}}
@@ -3304,6 +3305,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'102.97',date:'2027-01-02',notes:['RUNNING TESTS: the dials in the header now show on LEDGER as soon as a test starts, and stay in sight in a narrow window (the tabs slide under them, more tests as +N). Jobs of the desktop show their own number or name, in BUILDER the full name without Pause / Stop. A click on the status dot shows its whole list again; the bar cut it off.']},
 {v:'102.95',date:'2027-01-02',notes:['LEDGER WEBULL PAPER, SIGNALS on NQ: headline, tiles, calendar and trades count the calculated days before a strategy had its first real order, as the chart does. QQQ is unchanged.']},
 {v:'102.94',date:'2027-01-02',notes:['LEDGER WEBULL PAPER, SIGNALS on NQ: ORB #234 and #234 keel count their trade of 4 September too (-$43.10 each); it was left out.']},
 {v:'102.92',date:'2027-01-02',notes:['LEDGER WEBULL PAPER: one switch in the head of the strategy list, SIGNALS QQQ or NQ. On NQ every strategy with an NQ version shows it in its own row: calculated, bought and sold in QQQ, no orders. Total, calendar, chart and trades follow. A small QQQ beside a name: no NQ version yet. The separate row ORB #314 NQ signals is gone.']},
@@ -11336,16 +11338,17 @@ function _bbMs(x){try{return x&&x.toDate?x.toDate().getTime():(x?new Date(x).get
 function _bbJobType(b){
   if(b.lockbox)return 'Lockbox test';
   const t=String(b.type||'single');
-  const L={single:'Single',grid:'Grid',auto:'Auto-Optimize',walkforward:'Walk-forward',ai_optimize:'AI optimize',ai_evolve:'AI evolve',validate:'Auto-Validate',gate_validate:'Gate bake-off',book:'Book'};
+  const L={single:'Single',grid:'Grid',auto:'Auto-Optimize',walkforward:'Walk-forward',ai_optimize:'AI optimize',ai_evolve:'AI evolve',validate:'Auto-Validate',gate_validate:'Gate bake-off',book:'Book',research:'Research'};
   return (L[t]||t)+((t==='single'&&b.ml_filter&&b.ml_filter!=='none')?' · gated':'');
 }
 // a BOOK pools several strategies under a name of its own: print that name, not a family label
 function _bbIsBook(b){return String((b&&b.type)||'')==='book'||!!(b&&b.result&&b.result.book);}
-function _bbJobName(X,b){return _bbIsBook(b)?(window.mixLegs(b.legs||(b.result&&b.result.book&&b.result.book.legs))||window.mixText(window.plainBook(b.strategy||''))):(X.stratInfo(b.strategy||'').label||String((b&&b.strategy)||'job').replace(/\.py$/,''));}
+function _bbJobName(X,b){if(_jobIsNote(b))return _jobNoteName(b);return _bbIsBook(b)?(window.mixLegs(b.legs||(b.result&&b.result.book&&b.result.book.legs))||window.mixText(window.plainBook(b.strategy||''))):(X.stratInfo(b.strategy||'').label||String((b&&b.strategy)||'job').replace(/\.py$/,''));}
 // the figures for a finished job. A single backtest reports them at the top of its result; every search,
 //   validate and BOOK reports them under best. (The retired tab read a BOOK as a single and printed $0 -
 //   caught on the owner's real queue the day BUILDER migrated, when the latest result was a book.)
 function _bbJobFig(b){
+  if(_jobIsNote(b))return {done:false,net:null,det:b.status==='done'?'done':'',pf:''};   // it brings no figures of its own
   const r=b.result||{},t=String(b.type||'single'),done=b.status==='done';
   const ai=t==='ai_optimize'||t==='ai_evolve',gvt=t==='gate_validate',V=r.validate;
   const m=(r.total_pnl!=null)?r:(r.best||r);
@@ -11382,14 +11385,14 @@ function _bbRail(X){
   const qwarn=(!nr&&nw);
   h+='<div class="bb-card bb-q"><div class="bb-qhd"><b>Queue</b><span data-bbcount="1"'+(qwarn?' class="warn" title="Work is waiting and nothing is running. If it does not start within a few minutes, the runner is not picking work up."':'')+'>'+((nr||nw)?(nr+' running · '+nw+' up next'):'idle')+'</span></div>';
   if(nr){h+='<div class="bb-qs">Running</div>'+BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=Math.max(0,Math.min(100,b.progress||0)),st=_bbAgo(_bbMs(b.startedAt));
-    return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b title="'+E(nm(b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b)+' · '+(st?('started '+st):'no start time'))+'</small></div><span class="bb-jv">'+(pz?'Paused':(pct+'%'))+'</span></div>'
+    return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b'+(_jobIsNote(b)?' style="white-space:normal"':'')+' title="'+E(nm(b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b)+' · '+(st?('started '+st):'no start time'))+'</small></div><span class="bb-jv">'+(pz?'Paused':(pct+'%'))+'</span></div>'
       +(_runStageTxt(b)?('<div class="bb-stage" style="font-size:10px;color:var(--text4);margin:1px 0 2px">'+E(_runStageTxt(b))+'</div>'):'')
       +'<div class="bb-prog'+(pz?' pz':'')+'"><i style="width:'+pct+'%"></i></div>'
-      +'<div class="bb-ctls">'+(pz?'<button type="button" class="bb-ctl" data-bbctl="run" data-id="'+E(b.id)+'">Resume</button>':'<button type="button" class="bb-ctl" data-bbctl="pause" data-id="'+E(b.id)+'">Pause</button>')
-      +'<button type="button" class="bb-ctl stop" data-bbctl="stop" data-id="'+E(b.id)+'">Stop</button></div></div>';}).join('');}
+      +(_jobIsNote(b)?'</div>':'<div class="bb-ctls">'+(pz?'<button type="button" class="bb-ctl" data-bbctl="run" data-id="'+E(b.id)+'">Resume</button>':'<button type="button" class="bb-ctl" data-bbctl="pause" data-id="'+E(b.id)+'">Pause</button>')
+      +'<button type="button" class="bb-ctl stop" data-bbctl="stop" data-id="'+E(b.id)+'">Stop</button></div></div>');}).join('');}
   if(nw){h+='<div class="bb-qs">Up next</div>'+BQ.waiting.map((b,i)=>{const ts=_btTs(b);
     return '<div class="bb-job" data-bbjob="'+E(b.id)+'" data-bbwaitrow="'+E(b.id)+'"><span class="bb-pos">'+(i+1)+'</span><div class="bb-jl"><b title="'+E(nm(b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b))+' · '+(ts?E('queued '+_bbAgo(ts)):'<span class="bb-warnc" data-bbnots="1" title="This job carries no queued-at time, which is what a job written straight into the queue by a script looks like. It is listed last because its real place in line cannot be read from the web.">no timestamp</span>')+(b.waitNote?' · <span class="bb-warnc" data-bbwaitnote="1">'+E(b.waitNote)+'</span>':'')+'</small></div>'
-      +'<button type="button" class="bb-x" data-bbctl="stop" data-id="'+E(b.id)+'" aria-label="Remove '+E(nm(b))+' from the queue" title="Remove from the queue">×</button></div>';}).join('');}
+      +(_jobIsNote(b)?'':'<button type="button" class="bb-x" data-bbctl="stop" data-id="'+E(b.id)+'" aria-label="Remove '+E(nm(b))+' from the queue" title="Remove from the queue">×</button>')+'</div>';}).join('');}
   if(!nr&&!nw)h+='<div class="bb-empty">Nothing is running or waiting.</div>';
   if(BQ.recent.length){h+='<div class="bb-qs">Recent</div>'+BQ.recent.map(b=>{const F=_bbJobFig(b),rid=b.run_id||b.runId||'',s=String(b.status||'').toLowerCase();
     const cr=(b.result&&b.result.cache_reuse)||null,reuse=(F.done&&cr&&cr.total>0&&cr.hits>0)?('♻ '+cr.hits+'/'+cr.total+(cr.note?'~':'')):'';
@@ -31216,6 +31219,12 @@ function _tbGateHtml(){
             return '<a href="'+href+'" target="_blank" rel="noopener" title="'+tip.replace(/"/g,'&quot;')
               +'" style="cursor:pointer;text-decoration:none;color:'+col+'">&#9679; '+txt+'</a>';
 }
+function _tbDialCap(){const w=+window.innerWidth||1366;return w>1400?6:(w>1150?4:(w>900?3:(w>480?2:1)));}
+// A RESEARCH NOTE (type 'research', tools/research_beacon.py and the desktop's job list) carries a plain name of its own, not a strategy file: it is shown as
+//   written, its dial by the number in front of it ('#498 ...') or else its first word (board 497)
+function _jobIsNote(b){return String((b&&b.type)||'').toLowerCase()==='research';}
+function _jobNoteName(b){return String((b&&(b.strategy||b.title||b.label))||'').trim()||'research job';}
+function _jobNoteShort(b){const s=_jobNoteName(b),m=/^\W{0,2}?(#\d+)/.exec(s);return m?m[1]:((s.match(/[A-Za-z][\w-]*/)||['TEST'])[0].slice(0,8));}
 function _tbQueueHtml(){
       // QUEUE GAUGES (owner ask 2026-09-11, replacing the single-job chip). ONE SMALL DIAL
       //   PER LIVE JOB - everything running or waiting, visible from every screen, instead
@@ -31239,7 +31248,7 @@ function _tbQueueHtml(){
         const live=[].concat(_LJ.running||[], _LJ.waiting||[]);
         if(!live.length)return '';
         const _ms=x=>{try{return x&&x.toDate?x.toDate().getTime():(x?new Date(x).getTime():0);}catch(e){return 0;}};
-        const MAXD=6;                                   // beyond this the bar stops being glanceable
+        const MAXD=_tbDialCap();                        // the cluster is stuck to the strip's right edge: as many dials as leave the tabs some room, the rest as +N (board 497)
         const shown=live.slice(0,MAXD), extra=live.length-shown.length;
         // 150-degree sweep, like a car tacho: -165deg is empty on the left, -15deg is full
         //   on the right. r=9 inside a 24x15 box keeps the whole thing the height of the text
@@ -31283,7 +31292,7 @@ function _tbQueueHtml(){
                    :(!isRun?'var(--text4)'
                    :(stale?'var(--attn-red)'
                    :(stt==='paused'?'var(--attn-amber)':'var(--attn-ok)')));
-          const _sf=String(j.strategy||'job'),nm=(/\.py$/.test(_sf)&&window.stratLabel)?window.stratLabel(_sf):(window.mixLegs(j.legs)||window.plainBook(_sf.replace(/\.py$/,'')).replace(/^BOOK: /,'BOOK '));
+          const _nt=_jobIsNote(j),_sf=String(j.strategy||'job'),nm=_nt?_jobNoteName(j):(/\.py$/.test(_sf)&&window.stratLabel)?window.stratLabel(_sf):(window.mixLegs(j.legs)||window.plainBook(_sf.replace(/\.py$/,'')).replace(/^BOOK: /,'BOOK '));
           // the short label, in the owner's order of preference
           const _tag=[j.notes,j.note,j.tag,j.title,j.label,j.strategy].map(x=>String(x==null?'':x)).join(' ');
           const _test=(/\bTEST\s*#?\s*([0-9]{1,4})\b/i.exec(_tag)||[])[1];
@@ -31291,17 +31300,17 @@ function _tbQueueHtml(){
           // no run number and no test tag (an ad-hoc job): the family word of its strategy, never a
           //   random id slice - 'SAL6' told the owner nothing. The full name is in the hover.
           const _fam=nm.replace(/^[^A-Za-z]*/,'').split(/[_\s.-]/)[0].slice(0,6);
-          const short=(_rid!=null&&_rid!=='')?('#'+runShown(_rid)):(_test?('t'+_test):(_fam||'job'));
+          const short=_nt?_jobNoteShort(j):(_rid!=null&&_rid!=='')?('#'+runShown(_rid)):(_test?('t'+_test):(_fam||'job'));
           const started=_ms(j.startedAt);
           const runMin=started?Math.round((Date.now()-started)/60000):null;
           const tip=(isRun
               ?(nm+' - '+(stt==='paused'?'PAUSED at ':'running, ')+pct+'%'
                 +(runMin!==null?(', going '+_dur(runMin)):'')
                 +(_runStageTxt(j)?(', '+_runStageTxt(j)):'')
-                +(stale?('. STALLED: its last heartbeat was '+_dur(hbMin)+' ago, so this percentage is frozen and the worker behind it is almost certainly gone. A runner restart kills the job but leaves the record on running; the boot sweep requeues it, or requeue it yourself in BUILDER.')
+                +(stale?('. STALLED: its last heartbeat was '+_dur(hbMin)+' ago, so this percentage is frozen and the worker behind it is almost certainly gone. '+(_nt?'':' A runner restart kills the job but leaves the record on running; the boot sweep requeues it, or requeue it yourself in BUILDER.'))
                        :(hbMin===null?'. This job records no heartbeat, so whether it is really alive cannot be told from here.':'. Heartbeat is fresh, so it is genuinely working.')))
               :(nm+' - waiting to be claimed. The runner takes the oldest waiting job first.'))
-            +' Click for the full list, with stop and pause.';
+            +(_nt?' Click for the full list.':' Click for the full list, with stop and pause.');
           html+='<span data-queuechip title="'+String(tip).replace(/"/g,'&quot;')+'"'
             +' style="display:inline-flex;align-items:center;cursor:pointer;font-size:10px;letter-spacing:.4px;color:'+col+';margin-right:9px;white-space:nowrap">'
             +dial(pct,col,stale)
@@ -31312,7 +31321,7 @@ function _tbQueueHtml(){
                      :'<span style="opacity:.5;margin-left:4px">WAIT</span>'))
             +'</span>';
         }
-        if(extra>0)html+='<span data-queuechip style="cursor:pointer;font-size:10px;color:var(--text4);margin-right:9px">+'+extra+'</span>';
+        if(extra>0)html+='<span data-queuechip title="'+live.slice(MAXD).map(j=>_jobIsNote(j)?_jobNoteName(j):String(j.strategy||'job').replace(/\.py$/,'')).join(', ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" style="cursor:pointer;font-size:10px;color:var(--text4);margin-right:9px">+'+extra+'</span>';
         return '<span class="master-tab" style="display:inline-flex;align-items:center;padding:0 2px">'+html+'</span>';
       }catch(e){return '';}
 }
@@ -31338,7 +31347,8 @@ function _onResTables(){try{return activeTab==='augur'&&!!document.querySelector
 //   changes state.
 function _jobsSig(){try{return (backtests||[]).map(b=>b.id+':'+b.status).join(',');}catch(e){return '';}}
 // (ABPT 12-15, review #7) LIBRARY / BOARD / PC read nothing from the job feed either: a tick redrew all of LIBRARY (140-270 ms) every ~1.5 s
-function _jobsRedraw(){if(activeTab!=='augur')return;if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc'
+function _jobsRedraw(){if(activeTab!=='augur'){_tbSwap('tb-queue',_tbQueueHtml());return;}   // (board 497) LEDGER and the other tabs have the dials too: a test that began while one was open never showed
+  if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc'
   ||augurSub==='paper2'||augurSub==='qqqpaper'||augurSub==='cmp2')   // (speed 12-27, board 397) both paper ledgers, COMPARE and EXPLORE read nothing from the job feed: each progress write redrew the whole ledger
   &&_tbSwap('tb-queue',_tbQueueHtml()))return;
   if(augurSub==='runs'){const sg=_jobsSig(),was=window._jobsSigRuns;window._jobsSigRuns=sg;if(was===sg&&_tbSwap('tb-queue',_tbQueueHtml()))return;}
@@ -31787,6 +31797,8 @@ function renderApp(){
     // ledger sweep 12-13: a cluster wider than ~60% of the row (four gauges at 400 px = the whole row) covered REAL / NT8 PAPER /
     //   WEBULL PAPER and Chart at every scroll position: then it is not stuck at all and scrolls with the row like the tabs
     // ledger sweep 12-14: measured WITHOUT its own padding (8 sticky / 12 flowing) so a cluster right at the line cannot flip back and forth
+    // the number of dials follows the width of the window (board 497)
+    const _dc=_tbDialCap();if(st._dc!==_dc){const was=st._dc;st._dc=_dc;if(was!==undefined)_tbSwap('tb-queue',_tbQueueHtml());}
     const flow=!!(phone&&row&&st.parentElement===row&&(st.getBoundingClientRect().width-(parseFloat(getComputedStyle(st).paddingLeft)||0))>row.clientWidth*0.6);
     st.classList.toggle('tbstat-flow',flow);
     if(phone&&row&&st.parentElement===row&&!flow){
@@ -31814,7 +31826,7 @@ function renderApp(){
         if(a&&sc.scrollWidth>sc.clientWidth+1){
           const ar=a.getBoundingClientRect(),sr=sc.getBoundingClientRect();
           // on the phone's second row the stuck chip cluster covers the right end: the visible part stops where it starts
-          const rEdge=(sc===row&&st.parentElement===row&&!flow)?Math.min(sr.right,st.getBoundingClientRect().left):sr.right;
+          const rEdge=(sc===st.parentElement&&!(sc===row&&flow))?Math.min(sr.right,st.getBoundingClientRect().left):sr.right;
           if(ar.left<sr.left||ar.right>rEdge)sc.scrollLeft+=(ar.left-sr.left)-12;}});
     }catch(e){}
   }catch(e){}};
